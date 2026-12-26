@@ -56,6 +56,7 @@ esac
 VERSION=$(read_version) || exit 1
 GORELEASER=${GORELEASER:-goreleaser}
 GH=${GH:-gh}
+HOMEBREW_FORMULA=${HOMEBREW_FORMULA:-"$(dirname "$0")/homebrew-formula"}
 
 if [ "$QUALITY" = "ga" ]; then
     TAG="v$VERSION"
@@ -91,7 +92,7 @@ export GORELEASER_CURRENT_TAG="$TAG"
 
 set --
 if [ "$QUALITY" != "ga" ]; then
-    set -- --skip=nfpm,homebrew,scoop
+    set -- --skip=nfpm,scoop
 fi
 
 if [ "$MODE" = "--snapshot" ]; then
@@ -99,6 +100,19 @@ if [ "$MODE" = "--snapshot" ]; then
         echoerr "Snapshot build failed." >&2
         exit 1
     }
+    if [ "$QUALITY" = "ga" ]; then
+        "$HOMEBREW_FORMULA" \
+            --version "$VERSION" \
+            --tag "$TAG" \
+            --repo "${GITHUB_REPOSITORY:-appifyhub/agent-cli}" \
+            --homepage "$VARIANT_PRODUCT_URL" \
+            --checksums dist/checksums.txt \
+            --out dist/homebrew/Formula/abot.rb \
+            --snapshot || {
+            echoerr "Homebrew formula snapshot generation failed." >&2
+            exit 1
+        }
+    fi
     echoinfo "Built $VARIANT $VERSION snapshots into dist/"
     exit 0
 fi

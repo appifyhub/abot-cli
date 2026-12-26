@@ -287,7 +287,7 @@ func newReleaseRepo(t *testing.T, version string, steps ...string) releaseRepo {
 [ "$(basename "$0")" = goreleaser ] && exit "${STUB_EXIT:-0}"
 exit 0
 `
-	for _, name := range []string{"goreleaser", "gh"} {
+	for _, name := range []string{"goreleaser", "gh", "homebrew-formula"} {
 		path := filepath.Join(base, "bin", name)
 		write(t, path, stub)
 		if err := os.Chmod(path, 0o700); err != nil {
@@ -314,6 +314,7 @@ func (r releaseRepo) run(t *testing.T, env []string, args ...string) (int, strin
 	env = append([]string{
 		"GORELEASER=" + filepath.Join(bin, "goreleaser"),
 		"GH=" + filepath.Join(bin, "gh"),
+		"HOMEBREW_FORMULA=" + filepath.Join(bin, "homebrew-formula"),
 		"STUB_LOG=" + r.stubLog,
 		"GITHUB_OUTPUT=" + r.output,
 		"ABOT_BUILD_API_URL=",
@@ -371,6 +372,9 @@ func TestReleaseGA(t *testing.T) {
 	if strings.Contains(r.log(t), "--skip=nfpm") {
 		t.Error("production release disabled Linux packages")
 	}
+	if strings.Contains(r.log(t), "homebrew-formula") {
+		t.Error("production tools/release must keep Homebrew publication in its dedicated job")
+	}
 	if !slices.Contains(r.originTags(t), "v0.2.0") {
 		t.Errorf("tag v0.2.0 was not pushed: %q", r.originTags(t))
 	}
@@ -387,7 +391,7 @@ func TestReleaseBeta(t *testing.T) {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
 	assertContainsAll(t, "goreleaser call", r.log(t),
-		"call goreleaser release --clean --skip=nfpm,homebrew,scoop",
+		"call goreleaser release --clean --skip=nfpm,scoop",
 		"GORELEASER_CURRENT_TAG=v0.2.0-beta\n",
 		"GORELEASER_PREVIOUS_TAG=v0.1.0-beta\n",
 		"ABOT_CLI_NAME=abot-dev\n",
@@ -443,7 +447,7 @@ func TestReleaseSnapshotPublishesNothing(t *testing.T) {
 		quality, variant, skip string
 	}{
 		{"ga", "abot", ""},
-		{"beta", "abot-dev", " --skip=nfpm,homebrew,scoop"},
+		{"beta", "abot-dev", " --skip=nfpm,scoop"},
 	} {
 		t.Run(c.quality, func(t *testing.T) {
 			r := newReleaseRepo(t, "0.2.0\n", "first")
@@ -455,6 +459,13 @@ func TestReleaseSnapshotPublishesNothing(t *testing.T) {
 				"ABOT_CLI_NAME="+c.variant+"\n",
 				"ABOT_CLI_API_URL="+defaultLocalURL+"\n",
 			)
+			if c.quality == "ga" {
+				assertContainsAll(t, "homebrew formula snapshot call", r.log(t),
+					"call homebrew-formula --version 0.2.0 --tag v0.2.0 --repo appifyhub/agent-cli --homepage "+productURL+" --checksums dist/checksums.txt --out dist/homebrew/Formula/abot.rb --snapshot\n",
+				)
+			} else if strings.Contains(r.log(t), "homebrew-formula") {
+				t.Errorf("beta snapshot must not generate a Homebrew formula:\n%s", r.log(t))
+			}
 			if len(r.originTags(t)) != 0 || len(r.localTags(t)) != 0 {
 				t.Errorf("a snapshot must not tag")
 			}

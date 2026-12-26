@@ -23,7 +23,7 @@ linters:
     presets:
       - std-error-handling
     rules:
-      - path: ^(internal/term|cmd/agent-cli)/
+      - path: ^(internal/term|cmd/agent-cli|tools)/
         linters:
           - forbidigo
       - linters:

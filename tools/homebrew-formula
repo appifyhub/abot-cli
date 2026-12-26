@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+
+# renders (and optionally publishes) Formula/abot.rb from explicit release metadata and checksums.txt
+# usage: tools/homebrew-formula --version <X.Y.Z> --tag <vX.Y.Z> --repo <owner/repo> --homepage <url> --checksums <path> [--out <path>] [--snapshot]
+
+if [ ! -f "go.mod" ]; then
+    echo "No 'go.mod' found. This script must be run from the project root!" >&2
+    exit 1
+fi
+
+exec go run ./tools/homebrew "$@"

@@ -57,27 +57,6 @@ nfpms:
         dst: /usr/share/doc/abot/README.md
     mtime: "{{ .CommitDate }}"
 
-brews:
-  - name: abot
-    ids: [ abot ]
-    repository:
-      owner: appifyhub
-      name: homebrew-tap
-      branch: main
-      token: "{{ .Env.CI_TOKEN_ABOT }}"
-    directory: Formula
-    homepage: "{{ .Env.ABOT_CLI_PRODUCT_URL }}"
-    description: Command-line interface for Abot
-    license: MIT
-    skip_upload: auto
-    extra_install: |
-      bin.install_symlink "abot" => "@abot"
-    test: |
-      system "#{bin}/abot", "--version"
-    commit_author:
-      name: the-agent-abot
-      email: the-agent-abot@users.noreply.github.com
-
 scoops:
   - name: abot
     ids: [ abot ]
