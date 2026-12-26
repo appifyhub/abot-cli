@@ -772,10 +772,7 @@ func runOfflineStatus(t *testing.T, r *connectRig) testkit.Result {
 
 func runHealthyStatus(t *testing.T, r *connectRig, backend *testkit.Backend, local testkit.Result) testkit.Result {
 	t.Helper()
-	latest := "2.0.0"
-	if latest == r.deps.Build.Version {
-		latest = "1.0.0"
-	}
+	latest := "99.0.0"
 	backend.Handle(http.MethodGet, "/cli/status", testkit.StatusOK("9.8.7", latest))
 	got := runStatus(t, r, backend)
 	prefix, _, _ := strings.Cut(local.Stdout, "  Last checked")
