@@ -43,10 +43,11 @@ jobs:
           version: "~> v2"
           install-only: true
 
-      - name: Publish the abot-dev and agent-cli-dev pre-release
+      - name: Publish the abot-dev pre-release
         id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ABOT_BUILD_API_URL: ${{ secrets.ABOT_API_URL_STAGING }}
         run: sh tools/release beta
 
       - name: Comment build information

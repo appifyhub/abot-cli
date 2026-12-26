@@ -3,6 +3,6 @@
   Token storage     macOS Keychain
   Token expiry      2027-02-14 10:21 (in 3 months)
   Default chat      3f2a9c1e7b6d4a58b0c1d2e3f4a5b6c7 (telegram · Example Chat, private)
-  Backend           agent.cloud.appifyhub.com
+  Backend           abot.example.test
   Local CLI         1.2.3
   Last checked      never checked

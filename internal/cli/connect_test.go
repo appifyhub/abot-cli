@@ -47,7 +47,7 @@ func newConnectRig(t *testing.T, goos string) *connectRig {
 	b := testkit.NewBackend(t)
 	k := &testkit.FakeKeychain{}
 	terminal := &testkit.FakeTerm{}
-	vars := map[string]string{config.EnvHome: filepath.Join(userHome, ".agent-cli"), config.EnvAPIURL: b.URL()}
+	vars := map[string]string{config.EnvHome: filepath.Join(userHome, ".abot"), config.EnvAPIURL: b.URL()}
 	loc, err := time.LoadLocation("Europe/Berlin")
 	if err != nil {
 		t.Fatal(err)
@@ -140,11 +140,11 @@ func TestConnectFileStores(t *testing.T) {
 				if result.Code != 0 || result.Stderr != "" {
 					t.Fatalf("got %+v", result)
 				}
-				path := "~/.agent-cli/credentials"
-				hint := "  To unlock once per terminal session: eval \"$(agent-cli unlock)\"\n"
+				path := "~/.abot/credentials"
+				hint := "  To unlock once per terminal session: eval \"$(abot unlock)\"\n"
 				if goos == "windows" {
-					path = `~\.agent-cli\credentials`
-					hint = "  To unlock once per terminal session: agent-cli unlock --shell pwsh | Invoke-Expression\n"
+					path = `~\.abot\credentials`
+					hint = "  To unlock once per terminal session: abot unlock --shell pwsh | Invoke-Expression\n"
 				}
 				suffix := " (NOT encrypted)"
 				if mode == "passphrase" {
@@ -515,7 +515,7 @@ func TestRevokePreconditionsAndUnlockOrder(t *testing.T) {
 	t.Run("not connected before confirmation", func(t *testing.T) {
 		r := newConnectRig(t, "linux")
 		got := testkit.Run(t, r.deps, "revoke-all")
-		if got.Code != 3 || got.Stderr != "This CLI is not connected. Run `agent-cli connect <KEY>`.\n" || got.Stdout != "" || len(r.terminal.Prompts) != 0 || r.backend.Count() != 0 {
+		if got.Code != 3 || got.Stderr != "This CLI is not connected. Run `abot connect <KEY>`.\n" || got.Stdout != "" || len(r.terminal.Prompts) != 0 || r.backend.Count() != 0 {
 			t.Fatal(got)
 		}
 		if _, err := os.Stat(r.home); !os.IsNotExist(err) {
@@ -653,7 +653,7 @@ func TestRevokeEnvironmentToken(t *testing.T) {
 					t.Error("environment identity not used")
 				}
 				if rejected {
-					if got.Code != 3 || !strings.HasSuffix(got.Stderr, "error: the token in THE_AGENT_CLI_TOKEN was rejected by the server (expired or revoked)\n") || got.Stdout != "" || r.file(t) != before {
+					if got.Code != 3 || !strings.HasSuffix(got.Stderr, "error: the token in ABOT_TOKEN was rejected by the server (expired or revoked)\n") || got.Stdout != "" || r.file(t) != before {
 						t.Fatal(got)
 					}
 				} else {
@@ -789,7 +789,7 @@ func runHealthyStatus(t *testing.T, r *connectRig, backend *testkit.Backend, loc
 
 func TestStatusConnectedSample(t *testing.T) {
 	r := statusRig(t, "darwin", "keychain")
-	r.vars[config.EnvAPIURL] = "https://agent.cloud.appifyhub.com"
+	r.vars[config.EnvAPIURL] = "https://abot.example.test"
 	r.deps.Build.APIURL = r.vars[config.EnvAPIURL]
 	r.deps.Build.Version = "1.2.3"
 	got := runOfflineStatus(t, r)
@@ -797,7 +797,7 @@ func TestStatusConnectedSample(t *testing.T) {
 		"  Device ID         6b8f0d3e-2a1c-4e55-9a37-0c1d2e3f4a5b\n" +
 		"  Token storage     macOS Keychain\n  Token expiry      2027-02-14 10:21 (in 3 months)\n" +
 		"  Default chat      3f2a9c1e7b6d4a58b0c1d2e3f4a5b6c7 (telegram · Example Chat, private)\n" +
-		"  Backend           agent.cloud.appifyhub.com\n  Local CLI         1.2.3\n" + statusNever
+		"  Backend           abot.example.test\n  Local CLI         1.2.3\n" + statusNever
 	if got.Code != 0 || got.Stdout != want || got.Stderr != "" {
 		t.Fatal(got)
 	}
@@ -825,7 +825,7 @@ func TestStatusFreshAndMissingCredentials(t *testing.T) {
 				}
 			}
 			got := runOfflineStatus(t, r)
-			want := "Not connected.\nGet a connect key from the agent's chat settings, then run `agent-cli connect <KEY>`.\n" +
+			want := "Not connected.\nGet a connect key from the agent's chat settings, then run `abot connect <KEY>`.\n" +
 				"  Backend           " + strings.TrimPrefix(r.backend.URL(), "http://") + "\n  Local CLI         " + r.deps.Build.Version + "\n" + statusNever
 			if got.Code != 3 || got.Stderr != "" || got.Stdout != want {
 				t.Fatal(got)
@@ -843,9 +843,9 @@ func TestStatusStorageAndExpiry(t *testing.T) {
 		{"darwin", "keychain", "macOS Keychain", 0},
 		{"windows", "keychain", "Windows Credential Manager", 0},
 		{"linux", "keychain", "system keyring (Secret Service)", 0},
-		{"linux", "unsafe", "~/.agent-cli/credentials (NOT encrypted)", 0},
-		{"linux", "passphrase", "~/.agent-cli/credentials (encrypted, locked)", 3},
-		{"windows", "passphrase", `~\.agent-cli\credentials (encrypted, locked)`, 3},
+		{"linux", "unsafe", "~/.abot/credentials (NOT encrypted)", 0},
+		{"linux", "passphrase", "~/.abot/credentials (encrypted, locked)", 3},
+		{"windows", "passphrase", `~\.abot\credentials (encrypted, locked)`, 3},
 	} {
 		t.Run(c.goos+"/"+c.mode, func(t *testing.T) {
 			r := statusRig(t, c.goos, c.mode)
@@ -856,9 +856,9 @@ func TestStatusStorageAndExpiry(t *testing.T) {
 				"  Backend           " + strings.TrimPrefix(r.backend.URL(), "http://") + "\n  Local CLI         " + r.deps.Build.Version + "\n"
 			var hint string
 			if c.mode == "passphrase" {
-				hint = "  To unlock: eval \"$(agent-cli unlock)\"\n"
+				hint = "  To unlock: eval \"$(abot unlock)\"\n"
 				if c.goos == "windows" {
-					hint = "  To unlock: agent-cli unlock --shell pwsh | Invoke-Expression\n"
+					hint = "  To unlock: abot unlock --shell pwsh | Invoke-Expression\n"
 				}
 			}
 			readyHeader := header
@@ -874,7 +874,7 @@ func TestStatusStorageAndExpiry(t *testing.T) {
 			r.deps.Now = func() time.Time { return connectExpiry.Add(48 * time.Hour) }
 			got = runOfflineStatus(t, r)
 			want := header + "  Token expiry      expired on 2027-02-14 10:21 (2 days ago)" + details +
-				"  Run `agent-cli connect <KEY>` to connect again.\n" + statusChecked
+				"  Run `abot connect <KEY>` to connect again.\n" + statusChecked
 			if got.Code != 3 || got.Stdout != want || got.Stderr != "" {
 				t.Fatal(got)
 			}
@@ -892,8 +892,8 @@ func TestStatusDefaultsAndBackend(t *testing.T) {
 		{"group", "", "", config.Default{ChatID: "c9", ChatPlatform: "telegram", ChatTitle: "Dev Team"}, "  Default chat      c9 (telegram · Dev Team, group)"},
 		{"platform", "", "", config.Default{Platform: "whatsapp"}, "  Default platform  whatsapp"},
 		{"none", "", "", config.Default{}, "  Default chat      none (latest chat is used)"},
-		{"env chat", "c7", "telegram", config.Default{ChatID: "c9"}, "  Default chat      c7 (from THE_AGENT_CLI_DEFAULT_CHAT)"},
-		{"env platform", "", "WhatsApp", config.Default{ChatID: "c9"}, "  Default platform  whatsapp (from THE_AGENT_CLI_DEFAULT_PLATFORM)"},
+		{"env chat", "c7", "telegram", config.Default{ChatID: "c9"}, "  Default chat      c7 (from ABOT_DEFAULT_CHAT)"},
+		{"env platform", "", "WhatsApp", config.Default{ChatID: "c9"}, "  Default platform  whatsapp (from ABOT_DEFAULT_PLATFORM)"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r := statusRig(t, "linux", "keychain")
@@ -942,7 +942,7 @@ func TestStatusBackendPrecedence(t *testing.T) {
 		{"invalid environment", "not-a-url", stored.URL(), build.URL(), "invalid address", nil},
 		{"invalid config", "", "http://insecure.example", build.URL(), "invalid address", nil},
 		{"invalid build default", "", "", "not-a-url", "invalid address", nil},
-		{"URL credentials", "https://user:secret@agent.example.test", stored.URL(), build.URL(), "invalid address", nil},
+		{"URL credentials", "https://user:secret@abot.example.test", stored.URL(), build.URL(), "invalid address", nil},
 		{"empty fragment", env.URL() + "#", stored.URL(), build.URL(), "invalid address", nil},
 		{"no address", "", "", "", "not set", nil},
 	} {
@@ -993,11 +993,11 @@ func TestStatusEnvironmentToken(t *testing.T) {
 			}
 			raw := testkit.RawToken(map[string]any{"alg": "HS256"}, payload)
 			r.vars[config.EnvToken] = raw
-			want := "Connected using THE_AGENT_CLI_TOKEN\n  Token storage     THE_AGENT_CLI_TOKEN environment variable\n" +
+			want := "Connected using ABOT_TOKEN\n  Token storage     ABOT_TOKEN environment variable\n" +
 				"  Token expiry      " + c.expiry + "\n  Default chat      3f2a9c1e7b6d4a58b0c1d2e3f4a5b6c7 (telegram · Example Chat, private)\n" +
 				"  Backend           " + strings.TrimPrefix(r.backend.URL(), "http://") + "\n  Local CLI         " + r.deps.Build.Version + "\n"
 			if c.code == 3 {
-				want += "  Run `agent-cli connect <KEY>` to connect again.\n"
+				want += "  Run `abot connect <KEY>` to connect again.\n"
 			}
 			want += statusNever
 			got := runOfflineStatus(t, r)
@@ -1028,8 +1028,8 @@ func TestStatusLocalErrorsSkipRequests(t *testing.T) {
 		name, env, value, stderr string
 		code                     int
 	}{
-		{"invalid token", config.EnvToken, "garbage", "error: THE_AGENT_CLI_TOKEN is not a valid CLI token\n", 3},
-		{"invalid default", config.EnvDefaultPlatform, "slack", "error: invalid THE_AGENT_CLI_DEFAULT_PLATFORM \"slack\": use telegram or whatsapp\n", 2},
+		{"invalid token", config.EnvToken, "garbage", "error: ABOT_TOKEN is not a valid CLI token\n", 3},
+		{"invalid default", config.EnvDefaultPlatform, "slack", "error: invalid ABOT_DEFAULT_PLATFORM \"slack\": use telegram or whatsapp\n", 2},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r := statusRig(t, "linux", "keychain")
@@ -1209,10 +1209,10 @@ func TestChatsDefaultOffline(t *testing.T) {
 		{"untitled", "", "", config.Default{ChatID: "c1", ChatPlatform: "matrix"}, "Default chat: c1 (matrix · untitled, group)"},
 		{"stored platform", "", "", config.Default{Platform: "whatsapp"}, "Default platform: whatsapp"},
 		{"none", "", "", config.Default{}, "No default chat is set; notifications go to your latest chat."},
-		{"environment chat", "c7", "telegram", config.Default{ChatID: "c1"}, "Default chat: c7 (from THE_AGENT_CLI_DEFAULT_CHAT)"},
-		{"environment platform", "", "Telegram", config.Default{ChatID: "c1"}, "Default platform: telegram (from THE_AGENT_CLI_DEFAULT_PLATFORM)"},
+		{"environment chat", "c7", "telegram", config.Default{ChatID: "c1"}, "Default chat: c7 (from ABOT_DEFAULT_CHAT)"},
+		{"environment platform", "", "Telegram", config.Default{ChatID: "c1"}, "Default platform: telegram (from ABOT_DEFAULT_PLATFORM)"},
 		{"untrusted cached text", "", "", config.Default{ChatID: "c\x001", ChatPlatform: "\x1b[31mtelegram", ChatTitle: "Neo\n Team\x1b[0m"}, "Default chat: c1 (telegram · Neo Team, group)"},
-		{"untrusted environment chat", "\x1b[31mc7\x00", "", config.Default{}, "Default chat: c7 (from THE_AGENT_CLI_DEFAULT_CHAT)"},
+		{"untrusted environment chat", "\x1b[31mc7\x00", "", config.Default{}, "Default chat: c7 (from ABOT_DEFAULT_CHAT)"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r := newChatsRig(t, "linux")
@@ -1223,7 +1223,7 @@ func TestChatsDefaultOffline(t *testing.T) {
 			r.vars[config.EnvAPIURL], r.vars[config.EnvToken] = "invalid URL", "invalid-token"
 			before := statusSnapshot(t, r.home)
 			got := runChats(t, r, "default", "-v")
-			want := c.line + "\nTip: change it with `agent-cli chats default --set <chat-id> | --platform telegram|whatsapp | --clear`.\n"
+			want := c.line + "\nTip: change it with `abot chats default --set <chat-id> | --platform telegram|whatsapp | --clear`.\n"
 			if got.Code != 0 || got.Stdout != want || got.Stderr != "" {
 				t.Fatalf("got %+v, want %q", got, want)
 			}
@@ -1280,7 +1280,7 @@ func TestChatsUnknownDefaultPreservesConfig(t *testing.T) {
 			r := newChatsRig(t, "linux")
 			before := statusSnapshot(t, r.home)
 			got := runChats(t, r, "default", "--set", id)
-			want := "error: chat \"" + id + "\" is not one of your chats; run `agent-cli chats` to list them\n"
+			want := "error: chat \"" + id + "\" is not one of your chats; run `abot chats` to list them\n"
 			if got.Code != 2 || got.Stdout != "" || got.Stderr != want || r.backend.Count() != 1 || statusSnapshot(t, r.home) != before {
 				t.Fatal(got)
 			}
@@ -1412,14 +1412,14 @@ func TestChatsSharedBackendFailures(t *testing.T) {
 			message  string
 			removed  bool
 		}{
-			{"revoked", testkit.Err(401, 4005, "revoked"), 3, "This CLI is not connected. Run `agent-cli connect <KEY>`.\n", true},
-			{"unauthorized", testkit.Detail(401, "unauthorized"), 3, "This CLI is not connected. Run `agent-cli connect <KEY>`.\n", true},
-			{"forbidden", testkit.Err(403, 3002, "forbidden"), 3, "This CLI is not connected. Run `agent-cli connect <KEY>`.\n", true},
-			{"merged", testkit.Err(404, 2001, "missing"), 3, "This CLI is not connected. Run `agent-cli connect <KEY>`.\n", true},
+			{"revoked", testkit.Err(401, 4005, "revoked"), 3, "This CLI is not connected. Run `abot connect <KEY>`.\n", true},
+			{"unauthorized", testkit.Detail(401, "unauthorized"), 3, "This CLI is not connected. Run `abot connect <KEY>`.\n", true},
+			{"forbidden", testkit.Err(403, 3002, "forbidden"), 3, "This CLI is not connected. Run `abot connect <KEY>`.\n", true},
+			{"merged", testkit.Err(404, 2001, "missing"), 3, "This CLI is not connected. Run `abot connect <KEY>`.\n", true},
 			{"rate limited", testkit.Text(429, "limited"), 6, "error: rate limited; wait a moment and try again\n", false},
 			{"server", testkit.HTML(503), 1, "error: the server had a problem; try again later\n", false},
 			{"malformed list", testkit.JSON(200, map[string]any{"chats": []any{}}), 1, "error: unexpected response from the server\n", false},
-			{"chat target", testkit.Err(404, 2002, "missing"), 4, "error: chat unreachable: no such chat; run `agent-cli chats` to list yours\n", false},
+			{"chat target", testkit.Err(404, 2002, "missing"), 4, "error: chat unreachable: no such chat; run `abot chats` to list yours\n", false},
 			{"policies", testkit.Err(403, 3008, "policies"), 1, "error: accept the agent's policies in chat settings, then try again\n", false},
 		} {
 			t.Run(strings.Join(args, " ")+"/"+c.name, func(t *testing.T) {
@@ -1457,9 +1457,9 @@ func TestChatsSharedBackendFailures(t *testing.T) {
 					remove := status == 401 && !environment
 					if status == 401 {
 						code = 3
-						message = "This CLI is not connected. Run `agent-cli connect <KEY>`.\n"
+						message = "This CLI is not connected. Run `abot connect <KEY>`.\n"
 						if environment {
-							message = "error: the token in THE_AGENT_CLI_TOKEN was rejected by the server (expired or revoked)\n"
+							message = "error: the token in ABOT_TOKEN was rejected by the server (expired or revoked)\n"
 						}
 					}
 					if got.Code != code || got.Stdout != "" || got.Stderr != message || body.requests != 1 || body.closes != 1 || body.authorization != "Bearer "+secret {
@@ -1492,7 +1492,7 @@ func TestChatsConnectionPreconditionsAndNetworkFailure(t *testing.T) {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			r := newConnectRig(t, "linux")
 			got := runChats(t, r, args...)
-			if got.Code != 3 || got.Stdout != "" || got.Stderr != "This CLI is not connected. Run `agent-cli connect <KEY>`.\n" || r.backend.Count() != 0 || len(r.terminal.Prompts) != 0 {
+			if got.Code != 3 || got.Stdout != "" || got.Stderr != "This CLI is not connected. Run `abot connect <KEY>`.\n" || r.backend.Count() != 0 || len(r.terminal.Prompts) != 0 {
 				t.Fatal(got)
 			}
 			if _, err := os.Stat(r.home); !os.IsNotExist(err) {
@@ -1522,7 +1522,7 @@ func TestChatsEnvironmentAuthentication(t *testing.T) {
 				}
 				got := runChats(t, r, append(args, "-v")...)
 				if rejected {
-					if got.Code != 3 || got.Stdout != "" || got.Stderr != "Calling backend…\n  (HTTP 401, code 4004)\nerror: the token in THE_AGENT_CLI_TOKEN was rejected by the server (expired or revoked)\n" || r.file(t) != before {
+					if got.Code != 3 || got.Stdout != "" || got.Stderr != "Calling backend…\n  (HTTP 401, code 4004)\nerror: the token in ABOT_TOKEN was rejected by the server (expired or revoked)\n" || r.file(t) != before {
 						t.Fatal(got)
 					}
 				} else if got.Code != 0 || got.Stdout == "" || got.Stderr != "Calling backend…\n" {
@@ -1577,7 +1577,7 @@ func TestChatsInvalidEnvironmentDefault(t *testing.T) {
 		r.vars[config.EnvDefaultPlatform] = "slack"
 		before := statusSnapshot(t, r.home)
 		got := runChats(t, r, args...)
-		if got.Code != 2 || got.Stdout != "" || got.Stderr != "error: invalid THE_AGENT_CLI_DEFAULT_PLATFORM \"slack\": use telegram or whatsapp\n" || r.backend.Count() != 0 || len(r.keychain.Calls) != 0 || statusSnapshot(t, r.home) != before {
+		if got.Code != 2 || got.Stdout != "" || got.Stderr != "error: invalid ABOT_DEFAULT_PLATFORM \"slack\": use telegram or whatsapp\n" || r.backend.Count() != 0 || len(r.keychain.Calls) != 0 || statusSnapshot(t, r.home) != before {
 			t.Fatal(got)
 		}
 	}
@@ -1761,12 +1761,12 @@ func TestNotifyFailures(t *testing.T) {
 		message                   string
 		removed                   bool
 	}{
-		{401, 4005, 3, "This CLI is not connected. Run \x60agent-cli connect <KEY>\x60.\n", true},
+		{401, 4005, 3, "This CLI is not connected. Run \x60abot connect <KEY>\x60.\n", true},
 		{403, 3010, 4, "error: chat unreachable: the platform refused the message; try another chat or platform\n", false},
 		{403, 3004, 4, "error: chat unreachable: no private chat found; start a conversation with the agent on Telegram or WhatsApp first\n", false},
 		{403, 3001, 4, "error: chat unreachable: you are not an admin of that chat\n", false},
 		{403, 3009, 4, "error: chat unreachable: you are not an admin of that chat\n", false},
-		{404, 2002, 4, "error: chat unreachable: no such chat; run \x60agent-cli chats\x60 to list yours\n", false},
+		{404, 2002, 4, "error: chat unreachable: no such chat; run \x60abot chats\x60 to list yours\n", false},
 		{422, 1034, 5, "error: insufficient credits; top up in the agent's chat settings\n", false},
 		{429, 6004, 6, "error: rate limited; wait a moment and try again\n", false},
 		{422, 1046, 2, "error: the message was rejected: it must be between 1 and 4096 characters\n", false},
@@ -1979,9 +1979,9 @@ func TestNotifyLockedCredentials(t *testing.T) {
 			r.terminal.Prompts = nil
 			before := r.backend.Count()
 			got := runNotifyTest(t, r, "hi")
-			hint := "eval \"$(agent-cli unlock)\""
+			hint := "eval \"$(abot unlock)\""
 			if goos == "windows" {
-				hint = "agent-cli unlock --shell pwsh | Invoke-Expression"
+				hint = "abot unlock --shell pwsh | Invoke-Expression"
 			}
 			if got.Code != 3 || got.Stdout != "" || !strings.Contains(got.Stderr, hint) || r.backend.Count() != before || len(r.terminal.Prompts) != 0 {
 				t.Fatal(got)
@@ -2006,12 +2006,12 @@ func TestUnlockShells(t *testing.T) {
 					args = append(args, "--shell", shell)
 				}
 				got := testkit.Run(t, r.deps, args...)
-				want := "export THE_AGENT_CLI_TOKEN='" + connectSecret + "'\n"
+				want := "export ABOT_TOKEN='" + connectSecret + "'\n"
 				if shell == "fish" {
-					want = "set -gx THE_AGENT_CLI_TOKEN '" + connectSecret + "'\n"
+					want = "set -gx ABOT_TOKEN '" + connectSecret + "'\n"
 				}
 				if shell == "pwsh" || shell == "powershell" || shell == "" && goos == "windows" {
-					want = "$env:THE_AGENT_CLI_TOKEN = '" + connectSecret + "'\n"
+					want = "$env:ABOT_TOKEN = '" + connectSecret + "'\n"
 				}
 				if got.Code != 0 || got.Stdout != want || got.Stderr != "✓ Unlocked for this terminal session\n" || r.backend.Count() != hits || statusSnapshot(t, r.home) != before || len(r.terminal.Prompts) != 0 {
 					t.Fatal(got)
@@ -2028,10 +2028,10 @@ func TestUnlockFailuresAndNotes(t *testing.T) {
 		code                             int
 		message                          string
 	}{
-		{"missing", "", "", "", nil, 3, "This CLI is not connected. Run \x60agent-cli connect <KEY>\x60.\n"},
+		{"missing", "", "", "", nil, 3, "This CLI is not connected. Run \x60abot connect <KEY>\x60.\n"},
 		{"keychain", "keychain", "", "", nil, 0, "Nothing to unlock: your token is not passphrase-protected.\n"},
 		{"unsafe", "unsafe", "", "", nil, 0, "Nothing to unlock: your token is not passphrase-protected.\n"},
-		{"already", "", "", "set", nil, 0, "Already unlocked: THE_AGENT_CLI_TOKEN is set in this environment.\n"},
+		{"already", "", "", "set", nil, 0, "Already unlocked: ABOT_TOKEN is set in this environment.\n"},
 		{"wrong", "passphrase", "wrong", "", nil, 3, "error: incorrect passphrase\n"},
 		{"shell", "", "", "", []string{"--shell", "csh"}, 2, "error: invalid --shell \"csh\": use sh, bash, zsh, fish, pwsh, or powershell\n"},
 	} {
@@ -2061,7 +2061,7 @@ func TestUnlockPromptAndHint(t *testing.T) {
 	r.terminal.Secrets = []string{"secretphrase"}
 	r.terminal.Prompts = nil
 	got := testkit.Run(t, r.deps, "unlock")
-	if got.Code != 0 || got.Stdout != "export THE_AGENT_CLI_TOKEN='"+connectSecret+"'\n" || !strings.Contains(got.Stderr, "eval \"$(agent-cli unlock)\"") || len(r.terminal.Prompts) != 1 || r.terminal.Prompts[0] != "Passphrase: " {
+	if got.Code != 0 || got.Stdout != "export ABOT_TOKEN='"+connectSecret+"'\n" || !strings.Contains(got.Stderr, "eval \"$(abot unlock)\"") || len(r.terminal.Prompts) != 1 || r.terminal.Prompts[0] != "Passphrase: " {
 		t.Fatal(got, r.terminal.Prompts)
 	}
 	r = newRevokeRig(t, "passphrase")
@@ -2108,7 +2108,7 @@ func TestTerminalColorsRespectEachStream(t *testing.T) {
 				t.Fatal(result)
 			}
 			plain := strings.NewReplacer("\x1b[32m", "", "\x1b[33m", "", "\x1b[0m", "")
-			if plain.Replace(result.Stdout) != "✓ Default cleared\n" || plain.Replace(result.Stderr) != "warning: THE_AGENT_CLI_DEFAULT_PLATFORM is set and overrides the stored default\n" {
+			if plain.Replace(result.Stdout) != "✓ Default cleared\n" || plain.Replace(result.Stderr) != "warning: ABOT_DEFAULT_PLATFORM is set and overrides the stored default\n" {
 				t.Fatal(result)
 			}
 			failure := testkit.Run(t, r.deps, "notify", "--chat", "", "hi")
@@ -2126,7 +2126,7 @@ func TestUnlockAssignmentNeverColored(t *testing.T) {
 	r.terminal.ANSIOK = true
 	r.vars[config.EnvPassphrase] = "secretphrase"
 	got := testkit.Run(t, r.deps, "unlock")
-	if got.Code != 0 || got.Stdout != "export THE_AGENT_CLI_TOKEN='"+connectSecret+"'\n" || !strings.Contains(got.Stderr, "\x1b[32m✓ Unlocked for this terminal session\x1b[0m") {
+	if got.Code != 0 || got.Stdout != "export ABOT_TOKEN='"+connectSecret+"'\n" || !strings.Contains(got.Stderr, "\x1b[32m✓ Unlocked for this terminal session\x1b[0m") {
 		t.Fatal(got)
 	}
 }

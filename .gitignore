@@ -193,8 +193,6 @@ $RECYCLE.BIN/
 # build outputs of tools/build and tools/release
 bin/
 dist/
-/agent-cli
-/agent-cli-dev
 /abot-dev
 /abot
 .vscode/

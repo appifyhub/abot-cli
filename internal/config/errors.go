@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	// ErrHomeUnavailable means neither THE_AGENT_CLI_HOME nor the user home directory is known.
+	// ErrHomeUnavailable means neither ABOT_HOME nor the user home directory is known.
 	ErrHomeUnavailable = errors.New("the user home directory is unavailable")
 	// ErrNoAPIURL means no environment variable, config file or build default names a backend.
 	ErrNoAPIURL = errors.New("no backend URL is configured")
@@ -66,7 +66,7 @@ type InvalidURLError struct {
 
 func (e *InvalidURLError) Error() string { return "invalid API URL " + e.URL }
 
-// InvalidPlatformError is a THE_AGENT_CLI_DEFAULT_PLATFORM value that is neither telegram nor whatsapp.
+// InvalidPlatformError is an ABOT_DEFAULT_PLATFORM value that is neither telegram nor whatsapp.
 type InvalidPlatformError struct {
 	Value string
 }

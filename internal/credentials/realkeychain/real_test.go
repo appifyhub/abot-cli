@@ -12,12 +12,12 @@ import (
 )
 
 func TestRealKeychain(t *testing.T) {
-	if os.Getenv("THE_AGENT_CLI_TEST_KEYCHAIN") != "1" {
-		t.Skip("set THE_AGENT_CLI_TEST_KEYCHAIN=1 to use the real credential store of this machine")
+	if os.Getenv("ABOT_TEST_KEYCHAIN") != "1" {
+		t.Skip("set ABOT_TEST_KEYCHAIN=1 to use the real credential store of this machine")
 	}
 	const account = "6b8f0d3e-2a1c-4e55-9a37-0c1d2e3f4a5b"
 	const secret = "header.payload.signature"
-	service := "agent-cli-test-" + account
+	service := "abot-test-" + account
 	k := credentials.SystemKeychain{}
 	t.Cleanup(func() { _ = k.Delete(service, account) })
 

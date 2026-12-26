@@ -13,7 +13,7 @@ import (
 func fullFile() File {
 	return File{
 		DeviceID: "6b8f0d3e-2a1c-4e55-9a37-0c1d2e3f4a5b",
-		APIURL:   "https://agent.cloud.appifyhub.com",
+		APIURL:   "https://abot.example.test",
 		Token: Token{
 			Store:     "keychain",
 			UserID:    "9f1c2d3e4a5b6c7d8e9f0a1b2c3d4e5f",

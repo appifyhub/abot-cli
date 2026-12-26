@@ -20,7 +20,7 @@ func userHome(path string) func() (string, error) {
 }
 
 func TestResolveHomeDefaultsToDotNameInUserHome(t *testing.T) {
-	for _, name := range []string{"agent-cli", "abot", "abot-dev"} {
+	for _, name := range []string{"abot", "abot-dev"} {
 		got, err := config.ResolveHome(envOf(nil), userHome("/home/morpheus"), name)
 		if err != nil {
 			t.Fatal(err)
@@ -47,7 +47,7 @@ func TestResolveHomeOverrideWins(t *testing.T) {
 		t.Error("the user home must not be asked when the override is set")
 		return "", nil
 	}
-	got, err := config.ResolveHome(envOf(map[string]string{config.EnvHome: dir}), failing, "agent-cli")
+	got, err := config.ResolveHome(envOf(map[string]string{config.EnvHome: dir}), failing, "abot")
 	if err != nil || got != dir {
 		t.Errorf("got %q, %v; want %q", got, err, dir)
 	}
@@ -59,7 +59,7 @@ func TestResolveHomeRelativeOverrideIsMadeAbsolute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := config.ResolveHome(envOf(map[string]string{config.EnvHome: "state"}), userHome("/home/morpheus"), "agent-cli")
+	got, err := config.ResolveHome(envOf(map[string]string{config.EnvHome: "state"}), userHome("/home/morpheus"), "abot")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ func TestResolveHomeUnavailable(t *testing.T) {
 	failing := func() (string, error) { return "", errors.New("$HOME is not defined") }
 	empty := func() (string, error) { return "", nil }
 	for name, fn := range map[string]func() (string, error){"error": failing, "empty": empty} {
-		if _, err := config.ResolveHome(envOf(nil), fn, "agent-cli"); !errors.Is(err, config.ErrHomeUnavailable) {
+		if _, err := config.ResolveHome(envOf(nil), fn, "abot"); !errors.Is(err, config.ErrHomeUnavailable) {
 			t.Errorf("%s: got %v, want ErrHomeUnavailable", name, err)
 		}
 	}
@@ -87,7 +87,7 @@ func TestResolveHomeUnavailable(t *testing.T) {
 
 func TestResolveHomeNeverCreatesTheDirectory(t *testing.T) {
 	root := t.TempDir()
-	got, err := config.ResolveHome(envOf(nil), userHome(root), "agent-cli")
+	got, err := config.ResolveHome(envOf(nil), userHome(root), "abot")
 	if err != nil {
 		t.Fatal(err)
 	}

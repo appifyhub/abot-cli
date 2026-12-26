@@ -8,7 +8,7 @@ description = "{name} – command-line access to your agent: connect this machin
 usage = "Usage: {name} <command> [flags]"
 commands_label = "Commands:"
 flags = "Flags: -v/--verbose, -h/--help, --version"
-environment = "Environment: THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_HOME, NO_COLOR"
+environment = "Environment: ABOT_TOKEN, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM, ABOT_PASSPHRASE, ABOT_API_URL, ABOT_HOME, NO_COLOR"
 exit_codes = "Exit codes: 0 ok · 1 failure · 2 usage error · 3 not connected or locked · 4 chat unreachable · 5 insufficient credits · 6 rate limited"
 flag_verbose = "Print diagnostic details to stderr"
 flag_version = "Print the version"
@@ -33,10 +33,10 @@ long = '''Print every environment variable the CLI reads, what it controls, whet
 A variable that is not set shows the default in effect, which can come from the config file or the build.
 Secrets are reported as set, never shown. Works offline and changes nothing.'''
 examples_unix = '''  {name} env
-  THE_AGENT_CLI_API_URL="https://agent.example.com" {name} env'''
+  ABOT_API_URL="https://agent.example.com" {name} env'''
 examples_windows = '''  {name} env
-  $env:THE_AGENT_CLI_API_URL = "https://agent.example.com"; {name} env'''
-environment = "Environment: THE_AGENT_CLI_API_URL, THE_AGENT_CLI_HOME, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM, NO_COLOR"
+  $env:ABOT_API_URL = "https://agent.example.com"; {name} env'''
+environment = "Environment: ABOT_API_URL, ABOT_HOME, ABOT_TOKEN, ABOT_PASSPHRASE, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM, NO_COLOR"
 exit_codes = "Exit codes: 0 ok · 1 failure (home directory or config file unusable) · 2 usage error"
 
 [command.completion]
@@ -72,30 +72,30 @@ line = "error: {message}"
 unexpected = "unexpected internal error"
 failed = "operation failed"
 cancelled = "operation cancelled"
-home_unavailable = "could not determine your home directory; set THE_AGENT_CLI_HOME"
+home_unavailable = "could not determine your home directory; set ABOT_HOME"
 home_unusable = "cannot use the home directory {path}: {reason}"
 config_unreadable = "could not read {path}: {reason}; fix or delete the file"
 config_unwritable = "could not write {path}: {reason}"
-no_api_url = "no backend URL is configured; set THE_AGENT_CLI_API_URL"
+no_api_url = "no backend URL is configured; set ABOT_API_URL"
 api_url_insecure = "invalid API URL \"{url}\": use https (http is allowed only for localhost)"
 api_url_credentials = "invalid API URL \"{url}\": remove the user name and password from the URL"
 api_url_extras = "invalid API URL \"{url}\": remove the query string and the fragment"
 api_url_malformed = "invalid API URL \"{url}\": use a web address like https://agent.example.com"
-invalid_platform = "invalid THE_AGENT_CLI_DEFAULT_PLATFORM \"{value}\": use telegram or whatsapp"
+invalid_platform = "invalid ABOT_DEFAULT_PLATFORM \"{value}\": use telegram or whatsapp"
 unknown_command = "unknown command \"{command}\" for \"{path}\""
 unknown_help_topic = "unknown help topic \"{topic}\""
 aborted = "Aborted."
 invalid_store = "invalid --store \"{value}\": use keychain, passphrase, or unsafe"
 no_keychain = "no keychain is available on this machine; use --store passphrase or --store unsafe"
-passphrase_required = "a passphrase is required; run in a terminal or set THE_AGENT_CLI_PASSPHRASE"
-no_store = "no keychain is available and no passphrase can be requested here; use --store unsafe or provide a token with THE_AGENT_CLI_TOKEN"
+passphrase_required = "a passphrase is required; run in a terminal or set ABOT_PASSPHRASE"
+no_store = "no keychain is available and no passphrase can be requested here; use --store unsafe or provide a token with ABOT_TOKEN"
 passphrase_mismatch = "passphrases do not match"
 passphrase_empty = "passphrase cannot be empty"
 incorrect_passphrase = "incorrect passphrase"
 credentials_damaged = "the credentials file is damaged; run `{name} connect <KEY>` to connect again"
-token_locked_unix = 'token is locked; set THE_AGENT_CLI_PASSPHRASE or run `eval "$({name} unlock)"`'
-token_locked_windows = "token is locked; set THE_AGENT_CLI_PASSPHRASE or run `{name} unlock --shell pwsh | Invoke-Expression`"
-invalid_env_token = "THE_AGENT_CLI_TOKEN is not a valid CLI token"
+token_locked_unix = 'token is locked; set ABOT_PASSPHRASE or run `eval "$({name} unlock)"`'
+token_locked_windows = "token is locked; set ABOT_PASSPHRASE or run `{name} unlock --shell pwsh | Invoke-Expression`"
+invalid_env_token = "ABOT_TOKEN is not a valid CLI token"
 not_connected = "This CLI is not connected. Run `{name} connect <KEY>`."
 store_read = "could not read the token from {store}: {reason}"
 store_write = "could not store the token in {store}: {reason}"
@@ -108,7 +108,7 @@ server_fault = "the server had a problem; try again later"
 delivery_failed = "the platform could not deliver the message; try again later"
 policies_required = "accept the agent's policies in chat settings, then try again"
 waitlist = "your account is still on the waitlist; try again once the agent has activated it"
-env_token_rejected = "the token in THE_AGENT_CLI_TOKEN was rejected by the server (expired or revoked)"
+env_token_rejected = "the token in ABOT_TOKEN was rejected by the server (expired or revoked)"
 chat_no_private = "chat unreachable: no private chat found; start a conversation with the agent on Telegram or WhatsApp first"
 chat_delivery_refused = "chat unreachable: the platform refused the message; try another chat or platform"
 chat_not_admin = "chat unreachable: you are not an admin of that chat"
@@ -137,10 +137,10 @@ http_error_code = "  (HTTP {status}, code {code})"
 [command.connect]
 short = "Connect this machine to your profile using a connect key"
 long = '''Redeem a connect key from your agent's chat settings to connect this machine to your profile. The key is single-use; a new key is generated after a successful connection.
-Choose --store keychain, passphrase, or unsafe. Without --store, the system keychain is tried first, then an encrypted passphrase file when a terminal or THE_AGENT_CLI_PASSPHRASE is available. Otherwise the command refuses; an explicit mode never silently falls back.
-Passphrase mode asks Choose a passphrase: and Repeat passphrase: on stderr, showing one * per typed character. THE_AGENT_CLI_PASSPHRASE avoids these prompts. The passphrase is never stored. Unlock once per terminal session to avoid repeated passphrase entry. THE_AGENT_CLI_TOKEN overrides a stored token for later authenticated calls, not for connect.
+Choose --store keychain, passphrase, or unsafe. Without --store, the system keychain is tried first, then an encrypted passphrase file when a terminal or ABOT_PASSPHRASE is available. Otherwise the command refuses; an explicit mode never silently falls back.
+Passphrase mode asks Choose a passphrase: and Repeat passphrase: on stderr, showing one * per typed character. ABOT_PASSPHRASE avoids these prompts. The passphrase is never stored. Unlock once per terminal session to avoid repeated passphrase entry. ABOT_TOKEN overrides a stored token for later authenticated calls, not for connect.
 On macOS the system keychain is accessed through /usr/bin/security without access prompts. Any process running as your user can read that item while the keychain is unlocked. Use passphrase mode if that access model is unsuitable. Unsafe mode stores the token as plain text.
-Local state lives in the home directory selected by THE_AGENT_CLI_HOME, otherwise ~/.<command name>. config.toml holds device identity and connection metadata, never secrets; file modes store the token in credentials. Files are owner-readable and writable only where supported.
+Local state lives in the home directory selected by ABOT_HOME, otherwise ~/.<command name>. config.toml holds device identity and connection metadata, never secrets; file modes store the token in credentials. Files are owner-readable and writable only where supported.
 --ttl is forwarded to the server, for example 90m, 3mo or 1y; the server decides what is valid. Reconnecting replaces the token; changing users clears the saved default target.
 A successful connection prints its storage location and expiry.'''
 examples_unix = '''  {name} connect "<KEY>"
@@ -151,7 +151,7 @@ examples_windows = '''  {name} connect "<KEY>"
   {name} connect "<KEY>" --ttl 3mo
   {name} connect "<KEY>" --store passphrase
   {name} unlock --shell pwsh | Invoke-Expression'''
-environment = "Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_PASSPHRASE, NO_COLOR"
+environment = "Environment: ABOT_HOME, ABOT_API_URL, ABOT_PASSPHRASE, NO_COLOR"
 exit_codes = "Exit codes: 0 ok · 1 connection or storage failure · 2 usage or validation error · 6 rate limited"
 flag_store = "Store the token in keychain, passphrase, or unsafe mode"
 flag_ttl = "Token lifetime passed to the server (for example 3mo)"
@@ -197,11 +197,11 @@ mask = "*"
 [command.revoke_all]
 short = "Revoke access for all CLIs on all your machines"
 long = '''Revoke every CLI token for your account, then remove the token stored on this machine. The device identity, backend address and default target are kept.
-Confirmation is requested before unlocking a passphrase-protected token. Use --yes in scripts. THE_AGENT_CLI_TOKEN overrides the stored token; successful revocation removes the stored token too, but rejection of an environment token leaves stored credentials untouched.
+Confirmation is requested before unlocking a passphrase-protected token. Use --yes in scripts. ABOT_TOKEN overrides the stored token; successful revocation removes the stored token too, but rejection of an environment token leaves stored credentials untouched.
 You can also manage CLI access in the agent's chat settings.'''
 examples = '''  {name} revoke-all
   {name} revoke-all --yes'''
-environment = "Environment: THE_AGENT_CLI_API_URL, THE_AGENT_CLI_HOME, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE"
+environment = "Environment: ABOT_API_URL, ABOT_HOME, ABOT_TOKEN, ABOT_PASSPHRASE"
 exit_codes = "Exit codes: 0 revoked or already revoked · 1 aborted or request/cleanup failure · 2 usage error or confirmation required · 3 not connected or locked · 6 rate limited"
 flag_yes = "Skip confirmation and revoke all CLI access"
 
@@ -218,7 +218,7 @@ short = "Show local readiness and backend status"
 long = '''Report this machine's connection, token storage and expiry, default target, backend and installed CLI version.
 By default, one public request with a three-second timeout reports backend status and compares the installed and advertised CLI versions. The completion time is saved for that backend even if the check fails.
 Use --offline to show local readiness and the last check time without sending requests or writing state. Neither mode accesses the keychain, reads or unlocks a stored token, prompts or detects server-side revocation.
-Passphrase storage is reported as locked unless THE_AGENT_CLI_TOKEN is set, even when THE_AGENT_CLI_PASSPHRASE is available. Expired tokens require reconnecting.
+Passphrase storage is reported as locked unless ABOT_TOKEN is set, even when ABOT_PASSPHRASE is available. Expired tokens require reconnecting.
 
 Example offline report (macOS, before the first online check):
 ✓ Connected as Example User (workstation)
@@ -234,7 +234,7 @@ Use {name} connect <KEY> to connect this machine.'''
 offline = "Show local readiness and last check time without sending requests"
 examples = '''  {name} status
   {name} status --offline'''
-environment = "Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM"
+environment = "Environment: ABOT_HOME, ABOT_API_URL, ABOT_TOKEN, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM"
 exit_codes = "Exit codes: 0 locally connected · 1 local state unusable or operational failure · 2 usage or default validation error · 3 not connected, locked, expired or invalid environment token. Backend health does not affect the exit code."
 
 [status]
@@ -242,16 +242,16 @@ not_connected = '''Not connected.
 Get a connect key from the agent's chat settings, then run `{name} connect <KEY>`.'''
 connected = "Connected as {user} ({hostname})"
 connected_ready = "✓ Connected as {user} ({hostname})"
-connected_environment = "Connected using THE_AGENT_CLI_TOKEN"
-location_environment = "THE_AGENT_CLI_TOKEN environment variable"
+connected_environment = "Connected using ABOT_TOKEN"
+location_environment = "ABOT_TOKEN environment variable"
 location_locked = "{path} (encrypted, locked)"
 expiry_unknown = "unknown"
 token_expires = "{time} ({relative})"
 token_expired = "expired on {time} ({relative})"
 default_chat = "{id} ({platform} · {title}, {kind})"
 default_none = "none (latest chat is used)"
-default_environment_chat = "{id} (from THE_AGENT_CLI_DEFAULT_CHAT)"
-default_environment_platform = "{platform} (from THE_AGENT_CLI_DEFAULT_PLATFORM)"
+default_environment_chat = "{id} (from ABOT_DEFAULT_CHAT)"
+default_environment_platform = "{platform} (from ABOT_DEFAULT_PLATFORM)"
 private = "private"
 group = "group"
 reconnect = "  Run `{name} connect <KEY>` to connect again."
@@ -280,8 +280,8 @@ response = "{ms} ms"
 [command.chats]
 short = "List chats and manage the default target"
 long = '''List the chats you can notify, in the order the backend returns them, with full titles and whether each is private.
-The * marker identifies the effective default chat: THE_AGENT_CLI_DEFAULT_CHAT wins over THE_AGENT_CLI_DEFAULT_PLATFORM, then the stored default. A platform default marks no row.
-Listing requires a connection or THE_AGENT_CLI_TOKEN. A passphrase-protected token is unlocked using THE_AGENT_CLI_PASSPHRASE or a terminal prompt.
+The * marker identifies the effective default chat: ABOT_DEFAULT_CHAT wins over ABOT_DEFAULT_PLATFORM, then the stored default. A platform default marks no row.
+Listing requires a connection or ABOT_TOKEN. A passphrase-protected token is unlocked using ABOT_PASSPHRASE or a terminal prompt.
 Use {name} chats default to show the effective default offline, or its --set, --platform and --clear flags to change the stored default in config.toml.
 
 Example table:
@@ -291,7 +291,7 @@ examples = '''  {name} chats
   {name} chats default --set "3f2a9c1e7b6d4a58b0c1d2e3f4a5b6c7"
   {name} chats default --platform whatsapp
   {name} chats default --clear'''
-environment = "Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM"
+environment = "Environment: ABOT_HOME, ABOT_API_URL, ABOT_TOKEN, ABOT_PASSPHRASE, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM"
 exit_codes = "Exit codes: 0 ok · 1 request or local state failure · 2 usage or validation error · 3 not connected, locked or revoked · 4 chat unreachable · 5 insufficient credits · 6 rate limited"
 
 [command.chats_default]
@@ -300,14 +300,14 @@ long = '''Without flags, show the effective default chat, platform, or latest-ch
 To change the stored default, choose one of --set <chat-id>, --platform telegram|whatsapp, or --clear.
 --set matches the id exactly, ignoring case, against your authenticated chat list and caches the server's id, platform, title and privacy in config.toml. An unknown id leaves the default unchanged. Run {name} chats to find an id.
 --platform accepts either platform in any case and replaces a chat default. --clear removes the stored default, even if none is set. Both work offline without reading credentials or prompting.
-Only the default target is changed; device identity, backend address and connection metadata are preserved. State lives under THE_AGENT_CLI_HOME, otherwise ~/.<command name>.
-THE_AGENT_CLI_DEFAULT_CHAT wins over THE_AGENT_CLI_DEFAULT_PLATFORM, then the stored default. Environment defaults are labelled with their variable name. Changes update the stored default, not environment variables.'''
+Only the default target is changed; device identity, backend address and connection metadata are preserved. State lives under ABOT_HOME, otherwise ~/.<command name>.
+ABOT_DEFAULT_CHAT wins over ABOT_DEFAULT_PLATFORM, then the stored default. Environment defaults are labelled with their variable name. Changes update the stored default, not environment variables.'''
 examples = '''  {name} chats default
   {name} chats default --set "3f2a9c1e7b6d4a58b0c1d2e3f4a5b6c7"
   {name} chats default --platform telegram
   {name} chats default --platform WhatsApp
   {name} chats default --clear'''
-environment = "Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM"
+environment = "Environment: ABOT_HOME, ABOT_API_URL, ABOT_TOKEN, ABOT_PASSPHRASE, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM"
 exit_codes = "Exit codes: 0 ok · 1 request or local state failure · 2 usage, unknown chat or invalid platform · 3 not connected, locked or revoked · 4 chat unreachable · 5 insufficient credits · 6 rate limited"
 flag_set = "Set the stored default to one of your chat IDs"
 flag_platform = "Use the latest private chat on telegram or whatsapp"
@@ -329,8 +329,8 @@ chat_description = "{id} ({platform} · {title}, {kind})"
 default_chat = "Default chat: {chat}"
 default_platform = "Default platform: {platform}"
 default_none = "No default chat is set; notifications go to your latest chat."
-default_environment_chat = "Default chat: {id} (from THE_AGENT_CLI_DEFAULT_CHAT)"
-default_environment_platform = "Default platform: {platform} (from THE_AGENT_CLI_DEFAULT_PLATFORM)"
+default_environment_chat = "Default chat: {id} (from ABOT_DEFAULT_CHAT)"
+default_environment_platform = "Default platform: {platform} (from ABOT_DEFAULT_PLATFORM)"
 default_tip = "Tip: change it with `{name} chats default --set <chat-id> | --platform telegram|whatsapp | --clear`."
 set_chat = "✓ Default chat set to {chat}"
 set_platform = "✓ Default platform set to {platform}"
@@ -345,13 +345,13 @@ short = "Send a notification to one of your chats"
 long_unix = '''Send one quoted message, or read stdin when no argument is given. An argument takes precedence over a pipe.
 Use --attach once per local file. Files are sent individually in order; an optional message captions the first file only.
 Leading BOM and surrounding whitespace are removed; interior newlines are preserved. Text-only sends require 1–4096 characters. Text-only stdin reads at most 16 KiB and is truncated to 4096 characters. Captions over 4096 characters or 16 KiB of piped input are rejected.
-Choose --chat or --platform, never both. Flags override THE_AGENT_CLI_DEFAULT_CHAT, then THE_AGENT_CLI_DEFAULT_PLATFORM, then the stored default. Without a target the backend selects your latest private chat.
+Choose --chat or --platform, never both. Flags override ABOT_DEFAULT_CHAT, then ABOT_DEFAULT_PLATFORM, then the stored default. Without a target the backend selects your latest private chat.
 Success is silent unless --verbose is set.
 Notifications are never retried automatically.'''
 long_windows = '''Send one quoted message, or read stdin when no argument is given. An argument takes precedence over a pipe.
 Use --attach once per local file. Files are sent individually in order; an optional message captions the first file only.
 Leading BOM and surrounding whitespace are removed; interior newlines are preserved. Text-only sends require 1–4096 characters. Text-only stdin reads at most 16 KiB and is truncated to 4096 characters. Captions over 4096 characters or 16 KiB of piped input are rejected.
-Choose --chat or --platform, never both. Flags override THE_AGENT_CLI_DEFAULT_CHAT, then THE_AGENT_CLI_DEFAULT_PLATFORM, then the stored default. Without a target the backend selects your latest private chat.
+Choose --chat or --platform, never both. Flags override ABOT_DEFAULT_CHAT, then ABOT_DEFAULT_PLATFORM, then the stored default. Without a target the backend selects your latest private chat.
 Success is silent unless --verbose is set.
 Notifications are never retried automatically.
 PowerShell 7 pipes UTF-8 by default. In Windows PowerShell 5.1, set $OutputEncoding = [System.Text.UTF8Encoding]::new() before piping non-ASCII text.'''
@@ -360,7 +360,7 @@ examples = '''  {name} notify "Build finished"
   {name} notify --platform whatsapp "Deploy done" -v
   {name} notify "Before and after" --attach ./before.png --attach "./after, revised.png"
   echo "Backup finished" | {name} notify'''
-environment = "Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM"
+environment = "Environment: ABOT_HOME, ABOT_API_URL, ABOT_TOKEN, ABOT_PASSPHRASE, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM"
 exit_codes = "Exit codes: 0 sent · 1 delivery or local failure · 2 usage or validation error · 3 not connected, locked or revoked · 4 chat unreachable · 5 insufficient credits · 6 rate limited"
 flag_attach = "Attach one local `path` per occurrence (repeatable)"
 flag_chat = "Send to this chat ID"
@@ -387,22 +387,22 @@ short = "Unlock a passphrase-protected token for this terminal"
 long_unix = '''Decrypt the stored token without contacting the backend. Only a shell assignment goes to stdout; prompts, confirmations and errors go to stderr.
 Apply it in sh, bash or zsh with: eval "$({name} unlock)"
 In fish: {name} unlock --shell fish | source
-THE_AGENT_CLI_PASSPHRASE supplies the passphrase, otherwise a terminal prompt is required. The default syntax is sh; use --shell to choose another shell.
-The exported token is inherited by child processes, not other terminals. Run unset THE_AGENT_CLI_TOKEN to remove it. Avoid running unlock directly on a terminal or saving its output: the assignment contains your token and may remain in scrollback or files.'''
+ABOT_PASSPHRASE supplies the passphrase, otherwise a terminal prompt is required. The default syntax is sh; use --shell to choose another shell.
+The exported token is inherited by child processes, not other terminals. Run unset ABOT_TOKEN to remove it. Avoid running unlock directly on a terminal or saving its output: the assignment contains your token and may remain in scrollback or files.'''
 long_windows = '''Decrypt the stored token without contacting the backend. Only a shell assignment goes to stdout; prompts, confirmations and errors go to stderr.
 Apply it in PowerShell with: {name} unlock --shell pwsh | Invoke-Expression
-THE_AGENT_CLI_PASSPHRASE supplies the passphrase, otherwise a terminal prompt is required. The default syntax is pwsh; use --shell to choose another shell.
-The exported token is inherited by child processes, not other terminals. Run Remove-Item Env:THE_AGENT_CLI_TOKEN to remove it. Avoid running unlock directly on a terminal or saving its output: the assignment contains your token and may remain in scrollback or files.'''
+ABOT_PASSPHRASE supplies the passphrase, otherwise a terminal prompt is required. The default syntax is pwsh; use --shell to choose another shell.
+The exported token is inherited by child processes, not other terminals. Run Remove-Item Env:ABOT_TOKEN to remove it. Avoid running unlock directly on a terminal or saving its output: the assignment contains your token and may remain in scrollback or files.'''
 examples_unix = '''  eval "$({name} unlock)"
   {name} unlock --shell fish | source'''
 examples_windows = '''  {name} unlock --shell pwsh | Invoke-Expression'''
-environment = "Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE"
+environment = "Environment: ABOT_HOME, ABOT_TOKEN, ABOT_PASSPHRASE"
 exit_codes = "Exit codes: 0 ok · 1 local failure · 2 usage error · 3 not connected or locked"
 flag_shell = "Assignment syntax: sh, bash, zsh, fish, pwsh, powershell"
 
 [unlock]
 invalid_shell = 'invalid --shell "{shell}": use sh, bash, zsh, fish, pwsh, or powershell'
-already = "Already unlocked: THE_AGENT_CLI_TOKEN is set in this environment."
+already = "Already unlocked: ABOT_TOKEN is set in this environment."
 nothing = "Nothing to unlock: your token is not passphrase-protected."
 success = "✓ Unlocked for this terminal session"
 hint_unix = 'To apply it to this terminal session, run: eval "$({name} unlock)"'

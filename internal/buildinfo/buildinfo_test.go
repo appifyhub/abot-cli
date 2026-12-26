@@ -9,12 +9,12 @@ import (
 func TestDefaultsAreTheGenericBuild(t *testing.T) {
 	got := Current()
 	want := Info{
-		Name:       "agent-cli",
+		Name:       "abot",
 		Version:    agentcli.Version(),
 		Commit:     "unknown",
 		Date:       "unknown",
 		APIURL:     "http://localhost",
-		ProductURL: "https://agent.appifyhub.com",
+		ProductURL: "https://abot.appifyhub.com",
 	}
 	if got != want {
 		t.Fatalf("Current() = %+v, want %+v", got, want)
@@ -27,8 +27,8 @@ func TestOverriddenValues(t *testing.T) {
 		Version:    "9.9.9",
 		Commit:     "1a2b3c4",
 		Date:       "2026-11-14",
-		APIURL:     "https://staging.agent.cloud.appifyhub.com",
-		ProductURL: "https://example.test/agent",
+		APIURL:     "https://dev.abot.example.test",
+		ProductURL: "https://example.test/abot",
 	}
 	if got := Resolve(in); got != in {
 		t.Fatalf("Resolve() = %+v, want %+v", got, in)
@@ -59,11 +59,11 @@ func TestDateFormats(t *testing.T) {
 
 func TestVersionLine(t *testing.T) {
 	release := Resolve(Info{Version: "0.1.0", Date: "2026-11-14"})
-	if got, want := release.VersionLine("darwin", "arm64"), "agent-cli 0.1.0 (darwin/arm64, 2026-11-14)"; got != want {
+	if got, want := release.VersionLine("darwin", "arm64"), "abot 0.1.0 (darwin/arm64, 2026-11-14)"; got != want {
 		t.Errorf("release line = %q, want %q", got, want)
 	}
 	local := Resolve(Info{})
-	if got, want := local.VersionLine("linux", "amd64"), "agent-cli "+agentcli.Version()+" (linux/amd64, unknown)"; got != want {
+	if got, want := local.VersionLine("linux", "amd64"), "abot "+agentcli.Version()+" (linux/amd64, unknown)"; got != want {
 		t.Errorf("local line = %q, want %q", got, want)
 	}
 }

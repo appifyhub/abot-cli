@@ -19,14 +19,14 @@ func (s *rootState) unlockShell(shell string) (string, error) {
 
 func shellAssignment(shell, value string) string {
 	if shell == "pwsh" || shell == "powershell" {
-		return "$env:THE_AGENT_CLI_TOKEN = '" + strings.ReplaceAll(value, "'", "''") + "'\n"
+		return "$env:ABOT_TOKEN = '" + strings.ReplaceAll(value, "'", "''") + "'\n"
 	}
 	if shell == "fish" {
 		value = strings.ReplaceAll(value, "\\", "\\\\")
 	}
 	quoted := "'" + strings.ReplaceAll(value, "'", "'\\''") + "'\n"
 	if shell == "fish" {
-		return "set -gx THE_AGENT_CLI_TOKEN " + quoted
+		return "set -gx ABOT_TOKEN " + quoted
 	}
-	return "export THE_AGENT_CLI_TOKEN=" + quoted
+	return "export ABOT_TOKEN=" + quoted
 }

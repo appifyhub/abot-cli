@@ -29,7 +29,7 @@ echo "Build finished" | {name} notify
 
 Choose --chat or --platform, never both. Run {name} chats to list valid chat IDs.
 Flags override environment defaults, which override the stored default.
-THE_AGENT_CLI_DEFAULT_CHAT takes precedence over THE_AGENT_CLI_DEFAULT_PLATFORM.
+ABOT_DEFAULT_CHAT takes precedence over ABOT_DEFAULT_PLATFORM.
 Without a target, the backend uses the user's latest private chat.
 {name} chats default shows the effective target offline.
 Only on the user's request, change it with {name} chats default --set "<chat-id>", --platform telegram or --platform whatsapp, or --clear.

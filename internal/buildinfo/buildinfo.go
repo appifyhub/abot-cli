@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	defaultName       = "agent-cli"
+	defaultName       = "abot"
 	defaultCommit     = "unknown"
 	defaultDate       = "unknown"
 	defaultAPIURL     = "http://localhost"
-	defaultProductURL = "https://agent.appifyhub.com"
+	defaultProductURL = "https://abot.appifyhub.com"
 )
 
 // set at build time with -X (see tools/build and .goreleaser.yaml); an empty value counts as unset.

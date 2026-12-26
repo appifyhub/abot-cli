@@ -61,16 +61,16 @@ func TestAcceptanceJourney(t *testing.T) {
 				testkit.AssertNoSecret(t, secret, local.Stdout, local.Stderr, online.Stdout, online.Stderr)
 			}
 			goldenOS := "unix"
-			storagePath := "~/.agent-cli/credentials"
-			unlockCommand := `eval "$(agent-cli unlock)"`
+			storagePath := "~/.abot/credentials"
+			unlockCommand := `eval "$(abot unlock)"`
 			keychainLocation := "system keyring (Secret Service)"
 			if goos == "darwin" {
 				keychainLocation = "macOS Keychain"
 			}
 			if goos == "windows" {
 				goldenOS = "windows"
-				storagePath = `~\.agent-cli\credentials`
-				unlockCommand = "agent-cli unlock --shell pwsh | Invoke-Expression"
+				storagePath = `~\.abot\credentials`
+				unlockCommand = "abot unlock --shell pwsh | Invoke-Expression"
 				keychainLocation = "Windows Credential Manager"
 			}
 			help, err := os.ReadFile(filepath.Join("testdata", "root_help_"+goldenOS+".golden"))
@@ -82,7 +82,7 @@ func TestAcceptanceJourney(t *testing.T) {
 				t.Fatal("help contacted the backend")
 			}
 			statusBackend := "  Backend           " + strings.TrimPrefix(r.backend.URL(), "http://") + "\n  Local CLI         " + r.deps.Build.Version + "\n"
-			notConnected := "Not connected.\nGet a connect key from the agent's chat settings, then run `agent-cli connect <KEY>`.\n" + statusBackend
+			notConnected := "Not connected.\nGet a connect key from the agent's chat settings, then run `abot connect <KEY>`.\n" + statusBackend
 			checkStatus(3, notConnected)
 			if _, err := os.Stat(config.Path(r.home)); !os.IsNotExist(err) {
 				t.Fatalf("status created config.toml: %v", err)
@@ -143,8 +143,8 @@ func TestAcceptanceJourney(t *testing.T) {
 			run(0, table, "", "chats")
 			run(0, "✓ Default chat set to "+chatsFirstID+" (telegram · Morpheus, private)\n", "", "chats", "default", "--set", strings.ToUpper(chatsFirstID))
 			run(0, strings.Replace(table, "\n  "+chatsFirstID, "\n* "+chatsFirstID, 1), "", "chats")
-			run(0, "Default chat: "+chatsFirstID+" (telegram · Morpheus, private)\nTip: change it with `agent-cli chats default --set <chat-id> | --platform telegram|whatsapp | --clear`.\n", "", "chats", "default")
-			run(2, "", "error: chat \"nope\" is not one of your chats; run `agent-cli chats` to list them\n", "chats", "default", "--set", "nope")
+			run(0, "Default chat: "+chatsFirstID+" (telegram · Morpheus, private)\nTip: change it with `abot chats default --set <chat-id> | --platform telegram|whatsapp | --clear`.\n", "", "chats", "default")
+			run(2, "", "error: chat \"nope\" is not one of your chats; run `abot chats` to list them\n", "chats", "default", "--set", "nope")
 
 			for _, target := range []struct {
 				chat, platform string
@@ -197,9 +197,9 @@ func TestAcceptanceJourney(t *testing.T) {
 			delete(r.vars, config.EnvPassphrase)
 			r.terminal.TTYIn = true
 			r.terminal.Secrets, r.terminal.Prompts = []string{"secretphrase"}, nil
-			assignment := "export THE_AGENT_CLI_TOKEN='"
+			assignment := "export ABOT_TOKEN='"
 			if goos == "windows" {
-				assignment = "$env:THE_AGENT_CLI_TOKEN = '"
+				assignment = "$env:ABOT_TOKEN = '"
 			}
 			hits := r.backend.Count()
 			unlocked := run(0, assignment+secret+"'\n", "✓ Unlocked for this terminal session\n", "unlock")
@@ -208,12 +208,12 @@ func TestAcceptanceJourney(t *testing.T) {
 			}
 			r.vars[config.EnvToken] = strings.TrimSuffix(strings.TrimPrefix(unlocked.Stdout, assignment), "'\n")
 			r.terminal.TTYIn, r.terminal.Prompts = false, nil
-			envTokenReport := "Connected using THE_AGENT_CLI_TOKEN\n  Token storage     THE_AGENT_CLI_TOKEN environment variable\n  Token expiry      "
+			envTokenReport := "Connected using ABOT_TOKEN\n  Token storage     ABOT_TOKEN environment variable\n  Token expiry      "
 			statusDetails := "\n  Default chat      none (latest chat is used)\n" + statusBackend
 			checkStatus(0, envTokenReport+"2027-02-14 10:21 (in 3 months)"+statusDetails)
 			now := r.deps.Now
 			r.deps.Now = func() time.Time { return connectExpiry.Add(48 * time.Hour) }
-			checkStatus(3, envTokenReport+"expired on 2027-02-14 10:21 (2 days ago)"+statusDetails+"  Run `agent-cli connect <KEY>` to connect again.\n")
+			checkStatus(3, envTokenReport+"expired on 2027-02-14 10:21 (2 days ago)"+statusDetails+"  Run `abot connect <KEY>` to connect again.\n")
 			r.deps.Now = now
 			run(0, table, "", "chats")
 			if len(r.terminal.Prompts) != 0 || r.backend.Last(t).Header.Get("Authorization") != "Bearer "+secret {
@@ -236,7 +236,7 @@ func TestAcceptanceJourney(t *testing.T) {
 			}
 			delete(r.vars, config.EnvToken)
 			checkStatus(3, notConnected)
-			run(3, "", "This CLI is not connected. Run `agent-cli connect <KEY>`.\n", "notify", "Build finished")
+			run(3, "", "This CLI is not connected. Run `abot connect <KEY>`.\n", "notify", "Build finished")
 
 			guide, err := os.ReadFile(filepath.Join("testdata", "skill_guide_"+goldenOS+".golden"))
 			if err != nil {
@@ -245,9 +245,9 @@ func TestAcceptanceJourney(t *testing.T) {
 			beforeSkills, hits := statusSnapshot(t, r.home), r.backend.Count()
 			run(0, string(guide), "", "skill", "show")
 			for _, scope := range []string{"--user", "--project"} {
-				root, display := userHome, "~/.agents/skills/agent-cli"
+				root, display := userHome, "~/.agents/skills/abot"
 				if scope == "--project" {
-					root, display = cwd, "~/project/nested/.agents/skills/agent-cli"
+					root, display = cwd, "~/project/nested/.agents/skills/abot"
 				}
 				if goos == "windows" {
 					display = strings.ReplaceAll(display, "/", `\`)
@@ -255,11 +255,11 @@ func TestAcceptanceJourney(t *testing.T) {
 				run(0, "Codex: missing — "+display+"\n", "", "skill", "status", "--agent", "codex", scope)
 				run(0, "Codex: installed — "+display+"\n", "", "skill", "install", "codex", scope)
 				run(0, "Codex: current — "+display+"\n", "", "skill", "status", "--agent", "codex", scope)
-				stub, err := os.ReadFile(filepath.Join(root, ".agents", "skills", "agent-cli", "SKILL.md"))
+				stub, err := os.ReadFile(filepath.Join(root, ".agents", "skills", "abot", "SKILL.md"))
 				if err != nil {
 					t.Fatal(err)
 				}
-				if !strings.Contains(string(stub), "agent-cli skill show") {
+				if !strings.Contains(string(stub), "abot skill show") {
 					t.Fatal("installed skill does not point at the guide")
 				}
 				for _, value := range []string{secret, "secretphrase", connectKey, r.backend.URL()} {
@@ -267,20 +267,20 @@ func TestAcceptanceJourney(t *testing.T) {
 				}
 			}
 			for _, scope := range []string{"--project", "--user"} {
-				root, display := cwd, "~/project/nested/.agents/skills/agent-cli"
+				root, display := cwd, "~/project/nested/.agents/skills/abot"
 				if scope == "--user" {
-					root, display = userHome, "~/.agents/skills/agent-cli"
+					root, display = userHome, "~/.agents/skills/abot"
 				}
 				if goos == "windows" {
 					display = strings.ReplaceAll(display, "/", `\`)
 				}
 				run(0, "Codex: removed — "+display+"\n", "", "skill", "remove", "codex", scope)
 				run(0, "Codex: missing — "+display+"\n", "", "skill", "status", "--agent", "codex", scope)
-				if _, err := os.Stat(filepath.Join(root, ".agents", "skills", "agent-cli")); !os.IsNotExist(err) {
+				if _, err := os.Stat(filepath.Join(root, ".agents", "skills", "abot")); !os.IsNotExist(err) {
 					t.Fatalf("skill directory remains: %v", err)
 				}
 				if scope == "--project" {
-					if _, err := os.Stat(filepath.Join(userHome, ".agents", "skills", "agent-cli", "SKILL.md")); err != nil {
+					if _, err := os.Stat(filepath.Join(userHome, ".agents", "skills", "abot", "SKILL.md")); err != nil {
 						t.Fatalf("project removal affected the user skill: %v", err)
 					}
 				}

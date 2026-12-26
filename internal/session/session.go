@@ -10,8 +10,8 @@ import (
 	"github.com/appifyhub/agent-cli/internal/credentials"
 )
 
-// ErrEnvTokenRejected means the server refused the token in THE_AGENT_CLI_TOKEN. Nothing stored is touched.
-var ErrEnvTokenRejected = errors.New("the token in THE_AGENT_CLI_TOKEN was rejected")
+// ErrEnvTokenRejected means the server refused the token in ABOT_TOKEN. Nothing stored is touched.
+var ErrEnvTokenRejected = errors.New("the token in ABOT_TOKEN was rejected")
 
 // Session is the token source and the way to reach the backend.
 type Session struct {

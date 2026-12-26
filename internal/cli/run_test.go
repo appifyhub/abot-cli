@@ -113,7 +113,7 @@ func TestCommandsWithoutValidatorRejectArguments(t *testing.T) {
 	group := &cobra.Command{Use: "group"}
 	group.AddCommand(&cobra.Command{Use: "child", RunE: func(*cobra.Command, []string) error { return nil }})
 	code, _, stderr = runWith(group, "group", "nope")
-	if code != ExitUsage || stderr != "error: unknown command \"nope\" for \"agent-cli group\"\n" {
+	if code != ExitUsage || stderr != "error: unknown command \"nope\" for \"abot group\"\n" {
 		t.Fatalf("code %d, stderr %q", code, stderr)
 	}
 }
@@ -167,15 +167,15 @@ func TestShellAssignmentEscaping(t *testing.T) {
 			t.Fatalf("%s: %q", shell, got)
 		}
 		if shell == "pwsh" || shell == "powershell" {
-			if got != "$env:THE_AGENT_CLI_TOKEN = 'a''b\\c;$(echo unsafe)'\n" {
+			if got != "$env:ABOT_TOKEN = 'a''b\\c;$(echo unsafe)'\n" {
 				t.Fatal(got)
 			}
 		} else if shell == "fish" {
-			if got != "set -gx THE_AGENT_CLI_TOKEN 'a'\\''b\\\\c;$(echo unsafe)'\n" {
+			if got != "set -gx ABOT_TOKEN 'a'\\''b\\\\c;$(echo unsafe)'\n" {
 				t.Fatal(got)
 			}
 		} else if runtime.GOOS != "windows" {
-			cmd := exec.CommandContext(t.Context(), "sh", "-c", `eval "$1"; test "$THE_AGENT_CLI_TOKEN" = "$2"`, "sh", got, value)
+			cmd := exec.CommandContext(t.Context(), "sh", "-c", `eval "$1"; test "$ABOT_TOKEN" = "$2"`, "sh", got, value)
 			if out, err := cmd.CombinedOutput(); err != nil {
 				t.Fatalf("%s: %v %s", shell, err, out)
 			}

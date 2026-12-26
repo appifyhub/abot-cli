@@ -1,11 +1,11 @@
 Send one quoted message, or read stdin when no argument is given. An argument takes precedence over a pipe.
 Use --attach once per local file. Files are sent individually in order; an optional message captions the first file only.
 Leading BOM and surrounding whitespace are removed; interior newlines are preserved. Text-only sends require 1–4096 characters. Text-only stdin reads at most 16 KiB and is truncated to 4096 characters. Captions over 4096 characters or 16 KiB of piped input are rejected.
-Choose --chat or --platform, never both. Flags override THE_AGENT_CLI_DEFAULT_CHAT, then THE_AGENT_CLI_DEFAULT_PLATFORM, then the stored default. Without a target the backend selects your latest private chat.
+Choose --chat or --platform, never both. Flags override ABOT_DEFAULT_CHAT, then ABOT_DEFAULT_PLATFORM, then the stored default. Without a target the backend selects your latest private chat.
 Success is silent unless --verbose is set.
 Notifications are never retried automatically.
 
-Usage: agent-cli notify [<message>]
+Usage: abot notify [<message>]
 
 Flags:
       --attach <path>      Attach one local path per occurrence (repeatable)
@@ -15,11 +15,11 @@ Flags:
   -v, --verbose            Print diagnostic details to stderr
 
 Examples:
-  agent-cli notify "Build finished"
-  agent-cli notify --chat "<chat-id>" "Dinner's ready"
-  agent-cli notify --platform whatsapp "Deploy done" -v
-  agent-cli notify "Before and after" --attach ./before.png --attach "./after, revised.png"
-  echo "Backup finished" | agent-cli notify
+  abot notify "Build finished"
+  abot notify --chat "<chat-id>" "Dinner's ready"
+  abot notify --platform whatsapp "Deploy done" -v
+  abot notify "Before and after" --attach ./before.png --attach "./after, revised.png"
+  echo "Backup finished" | abot notify
 
-Environment: THE_AGENT_CLI_HOME, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM
+Environment: ABOT_HOME, ABOT_API_URL, ABOT_TOKEN, ABOT_PASSPHRASE, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM
 Exit codes: 0 sent · 1 delivery or local failure · 2 usage or validation error · 3 not connected, locked or revoked · 4 chat unreachable · 5 insufficient credits · 6 rate limited

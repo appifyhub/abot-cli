@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 )
 
-// ResolveHome returns the absolute state directory: THE_AGENT_CLI_HOME when set, otherwise
+// ResolveHome returns the absolute state directory: ABOT_HOME when set, otherwise
 // ".<name>" inside the user home directory. It never touches the disk.
 func ResolveHome(getenv func(string) string, userHome func() (string, error), name string) (string, error) {
 	if override := getenv(EnvHome); override != "" {

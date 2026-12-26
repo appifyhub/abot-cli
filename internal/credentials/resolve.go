@@ -13,14 +13,14 @@ import (
 // Resolved is the token to use and where it came from.
 type Resolved struct {
 	Token string
-	// UserID is the owner of the token: its subject claim for THE_AGENT_CLI_TOKEN, the id saved at connect otherwise.
+	// UserID is the owner of the token: its subject claim for ABOT_TOKEN, the id saved at connect otherwise.
 	UserID string
-	// FromEnv is true when the token came from THE_AGENT_CLI_TOKEN and nothing was read from the stores.
+	// FromEnv is true when the token came from ABOT_TOKEN and nothing was read from the stores.
 	FromEnv bool
 }
 
-// Resolve finds the token: THE_AGENT_CLI_TOKEN when set and non-empty, else the stored one. The
-// stored token of the passphrase mode is unlocked with THE_AGENT_CLI_PASSPHRASE or a prompt on a
+// Resolve finds the token: ABOT_TOKEN when set and non-empty, else the stored one. The
+// stored token of the passphrase mode is unlocked with ABOT_PASSPHRASE or a prompt on a
 // terminal; without either the result is ErrLocked and stdin is never read. A secret that is gone
 // from its store clears the token metadata and is ErrNotConnected; any other store failure keeps
 // the token and is a *StoreError.

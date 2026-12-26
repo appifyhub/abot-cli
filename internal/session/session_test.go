@@ -35,7 +35,7 @@ func newRig(t *testing.T) *rig {
 	r := &rig{t: t, backend: testkit.NewBackend(t), kc: &testkit.FakeKeychain{}, term: &testkit.FakeTerm{}, vars: map[string]string{}, home: t.TempDir()}
 	r.session = session.Session{Credentials: credentials.Env{
 		Getenv: func(k string) string { return r.vars[k] }, Term: r.term, Keychain: r.kc,
-		Service: "agent-cli", Home: r.home, WorkFactor: 8,
+		Service: "abot", Home: r.home, WorkFactor: 8,
 		Prompts: credentials.Prompts{Choose: "Choose: ", Repeat: "Repeat: ", Passphrase: "Passphrase: "},
 	}}
 	r.client = api.New(api.Options{

@@ -15,4 +15,4 @@ rm -rf "$out"
 for variant in $VARIANTS; do
     OUT_DIR=$out sh tools/build "$variant" || exit 1
 done
-THE_AGENT_CLI_E2E_BIN_DIR=$out go test -count=1 "$@" ./e2e
+ABOT_E2E_BIN_DIR=$out go test -count=1 "$@" ./e2e

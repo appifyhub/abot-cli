@@ -40,8 +40,9 @@ jobs:
           version: "~> v2"
           install-only: true
 
-      - name: Publish the abot and agent-cli release
+      - name: Publish the abot release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CI_TOKEN_ABOT: ${{ secrets.CI_TOKEN_ABOT }}
+          ABOT_BUILD_API_URL: ${{ secrets.ABOT_API_URL }}
         run: sh tools/release ga
