@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      release_tag: ${{ steps.release.outputs.release_tag }}
+      release_version: ${{ steps.release.outputs.release_version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -40,8 +43,58 @@ jobs:
           version: "~> v2"
           install-only: true
 
-      - name: Publish the abot and agent-cli release
+      - name: Publish the abot release
+        id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CI_TOKEN_ABOT: ${{ secrets.CI_TOKEN_ABOT }}
+          ABOT_BUILD_API_URL: ${{ secrets.ABOT_API_URL }}
         run: sh tools/release ga
+
+  homebrew:
+    name: Publish Homebrew Formula
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout released commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Download release checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release download "${{ needs.build.outputs.release_tag }}" --pattern checksums.txt --dir dist
+
+      - name: Generate and validate Homebrew formula
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+        run: |
+          . tools/variants
+          load_variant abot
+          sh tools/homebrew-formula \
+            --version "$RELEASE_VERSION" \
+            --tag "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --homepage "$VARIANT_PRODUCT_URL" \
+            --checksums dist/checksums.txt \
+            --out dist/homebrew/Formula/abot.rb
+          ruby -c dist/homebrew/Formula/abot.rb
+
+      - name: Publish Formula/abot.rb to appifyhub/homebrew-tap
+        env:
+          CI_TOKEN_ABOT: ${{ secrets.CI_TOKEN_ABOT }}
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+        run: |
+          sh tools/homebrew-formula \
+            --publish \
+            --version "$RELEASE_VERSION" \
+            --formula dist/homebrew/Formula/abot.rb

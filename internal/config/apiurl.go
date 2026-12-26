@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// APIURL is the backend address: THE_AGENT_CLI_API_URL, else the config file, else the build default,
+// APIURL is the backend address: ABOT_API_URL, else the config file, else the build default,
 // without trailing slashes. It does not validate the address, so informational commands never fail on it;
 // callers that send a request pass the result to ValidateAPIURL first.
 func APIURL(getenv func(string) string, f File, buildDefault string) (string, error) {

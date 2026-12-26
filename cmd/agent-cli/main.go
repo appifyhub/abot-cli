@@ -1,4 +1,4 @@
-// Command agent-cli is the command-line client of The Agent. This file only wires real dependencies;
+// Command abot is the command-line client of Abot. This file only wires real dependencies;
 // everything else lives under internal/.
 package main
 

@@ -65,8 +65,8 @@ func TestEnvListsEveryVariableInOrder(t *testing.T) {
 }
 
 func TestEnvDefaultsFollowTheBuild(t *testing.T) {
-	res := runEnv(t, nil, testkit.WithBuild(buildinfo.Info{Name: "abot-dev", APIURL: "https://staging.agent.cloud.appifyhub.com"}))
-	if got := stateOf(t, res.Stdout, config.EnvAPIURL); got != "not set, using https://staging.agent.cloud.appifyhub.com" {
+	res := runEnv(t, nil, testkit.WithBuild(buildinfo.Info{Name: "abot-dev", APIURL: "https://dev.abot.example.test"}))
+	if got := stateOf(t, res.Stdout, config.EnvAPIURL); got != "not set, using https://dev.abot.example.test" {
 		t.Errorf("API URL: %q", got)
 	}
 	if got := stateOf(t, res.Stdout, config.EnvHome); got != "not set, using ~/.abot-dev" {
@@ -77,7 +77,7 @@ func TestEnvDefaultsFollowTheBuild(t *testing.T) {
 func TestEnvShowsValuesInEffect(t *testing.T) {
 	home := t.TempDir()
 	res := runEnv(t, map[string]string{
-		config.EnvAPIURL:          "https://agent.example.com/",
+		config.EnvAPIURL:          "https://abot.example.com/",
 		config.EnvHome:            home,
 		config.EnvDefaultPlatform: "WhatsApp",
 		config.EnvDefaultChat:     "c1",
@@ -86,7 +86,7 @@ func TestEnvShowsValuesInEffect(t *testing.T) {
 		t.Fatalf("code %d, stderr %q", res.Code, res.Stderr)
 	}
 	for name, want := range map[string]string{
-		config.EnvAPIURL:          "set to https://agent.example.com",
+		config.EnvAPIURL:          "set to https://abot.example.com",
 		config.EnvHome:            "set to " + home,
 		config.EnvDefaultChat:     "set to c1",
 		config.EnvDefaultPlatform: "set to whatsapp",
@@ -164,11 +164,11 @@ func TestEnvNoColor(t *testing.T) {
 }
 
 func TestEnvDoesNotJudgeValues(t *testing.T) {
-	res := runEnv(t, map[string]string{config.EnvAPIURL: "http://agent.example.test", config.EnvDefaultPlatform: "slack"})
+	res := runEnv(t, map[string]string{config.EnvAPIURL: "http://abot.example.test", config.EnvDefaultPlatform: "slack"})
 	if res.Code != 0 || res.Stderr != "" {
 		t.Fatalf("code %d, stderr %q", res.Code, res.Stderr)
 	}
-	if got := stateOf(t, res.Stdout, config.EnvAPIURL); got != "set to http://agent.example.test" {
+	if got := stateOf(t, res.Stdout, config.EnvAPIURL); got != "set to http://abot.example.test" {
 		t.Errorf("API URL: %q", got)
 	}
 	if got := stateOf(t, res.Stdout, config.EnvDefaultPlatform); got != "set to slack" {
@@ -237,7 +237,7 @@ func TestEnvHelp(t *testing.T) {
 	if viaHelp.Code != 0 || viaHelp.Stdout != viaFlag.Stdout || viaHelp.Stderr != "" {
 		t.Fatalf("help env %+v, env -h %+v", viaHelp, viaFlag)
 	}
-	for _, want := range []string{"Usage: agent-cli env\n", "Secrets are reported as set, never shown."} {
+	for _, want := range []string{"Usage: abot env\n", "Secrets are reported as set, never shown."} {
 		if !strings.Contains(viaHelp.Stdout, want) {
 			t.Errorf("env help lacks %q:\n%s", want, viaHelp.Stdout)
 		}

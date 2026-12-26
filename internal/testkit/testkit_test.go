@@ -86,7 +86,7 @@ func TestAssertNoSecretFindsAPlantedSecret(t *testing.T) {
 
 func TestRunReturnsCodeAndStreams(t *testing.T) {
 	res := Run(t, NewDeps(), "--version")
-	if res.Code != 0 || res.Stdout != "agent-cli "+agentcli.Version()+" (linux/amd64, unknown)\n" || res.Stderr != "" {
+	if res.Code != 0 || res.Stdout != "abot "+agentcli.Version()+" (linux/amd64, unknown)\n" || res.Stderr != "" {
 		t.Fatalf("unexpected result %+v", res)
 	}
 	res = Run(t, NewDeps(), "nope")

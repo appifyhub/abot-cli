@@ -23,7 +23,7 @@ import (
 	"github.com/appifyhub/agent-cli/internal/config"
 )
 
-const binDirEnv = "THE_AGENT_CLI_E2E_BIN_DIR"
+const binDirEnv = "ABOT_E2E_BIN_DIR"
 
 type result struct {
 	code           int
@@ -72,13 +72,13 @@ func binary(t *testing.T, name string) string {
 	return path
 }
 
-// execute runs the binary with piped streams and the given extra variables, without any THE_AGENT_CLI_*
+// execute runs the binary with piped streams and the given extra variables, without any ABOT_*
 // variable from the caller, and checks that the output is plain UTF-8 text.
 func execute(t *testing.T, bin string, env []string, args ...string) result {
 	t.Helper()
 	cmd := exec.CommandContext(t.Context(), bin, args...)
 	for _, kv := range os.Environ() {
-		if !strings.HasPrefix(kv, "THE_AGENT_CLI_") {
+		if !strings.HasPrefix(kv, "ABOT_") {
 			cmd.Env = append(cmd.Env, kv)
 		}
 	}
@@ -111,7 +111,7 @@ func execute(t *testing.T, bin string, env []string, args ...string) result {
 func run(t *testing.T, bin string, args ...string) result {
 	t.Helper()
 	home := filepath.Join(t.TempDir(), "home")
-	r := execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + home}, args...)
+	r := execute(t, bin, []string{"ABOT_HOME=" + home}, args...)
 	if _, err := os.Stat(home); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("%v: created the home directory", args)
 	}
@@ -127,7 +127,13 @@ func builtInURL(t *testing.T, name string) string {
 	if err != nil || len(out) == 0 {
 		t.Fatalf("tools/variants gives no backend URL for %s: %v", name, err)
 	}
-	return string(out)
+	url := string(out)
+	if os.Getenv("ABOT_BUILD_API_URL") == "" {
+		if url != "http://localhost" {
+			t.Fatalf("unexpected built-in URL for %s: got %q, want %q", name, url, "http://localhost")
+		}
+	}
+	return url
 }
 
 func TestBinaries(t *testing.T) {
@@ -186,8 +192,8 @@ func TestBinaries(t *testing.T) {
 				base := []string{"HOME=" + userHome, "USERPROFILE=" + userHome}
 				r := execute(t, bin, base, "env")
 				want := []string{
-					"THE_AGENT_CLI_API_URL: not set, using " + builtInURL(t, name) + "\n",
-					"THE_AGENT_CLI_HOME: not set, using ~" + string(filepath.Separator) + "." + name + "\n",
+					"ABOT_API_URL: not set, using " + builtInURL(t, name) + "\n",
+					"ABOT_HOME: not set, using ~" + string(filepath.Separator) + "." + name + "\n",
 				}
 				for _, line := range want {
 					if !strings.Contains(r.stdout, "\n"+line) && !strings.HasPrefix(r.stdout, line) {
@@ -198,8 +204,8 @@ func TestBinaries(t *testing.T) {
 					t.Errorf("code %d, stderr %q", r.code, r.stderr)
 				}
 
-				r = execute(t, bin, append(base, "THE_AGENT_CLI_API_URL=https://override.example.test/"), "env")
-				if line := "THE_AGENT_CLI_API_URL: set to https://override.example.test\n"; !strings.HasPrefix(r.stdout, line) {
+				r = execute(t, bin, append(base, "ABOT_API_URL=https://override.example.test/"), "env")
+				if line := "ABOT_API_URL: set to https://override.example.test\n"; !strings.HasPrefix(r.stdout, line) {
 					t.Errorf("env does not show the override %q:\n%s", line, r.stdout)
 				}
 				if entries, err := os.ReadDir(userHome); err != nil || len(entries) != 0 {
@@ -253,7 +259,7 @@ func TestBinaries(t *testing.T) {
 				}))
 				defer backend.Close()
 				home := filepath.Join(t.TempDir(), "state")
-				r := execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + home, "THE_AGENT_CLI_API_URL=" + backend.URL}, "connect", "test-key", "--store", "unsafe")
+				r := execute(t, bin, []string{"ABOT_HOME=" + home, "ABOT_API_URL=" + backend.URL}, "connect", "test-key", "--store", "unsafe")
 				if r.code != 0 || r.stderr != "" || !strings.HasPrefix(r.stdout, "✓ Connected as Tester (") {
 					t.Fatalf("connect: %+v", r)
 				}
@@ -274,7 +280,7 @@ func TestBinaries(t *testing.T) {
 				if err != nil || !persisted.Token.ExpiresAt.Equal(expires) || !persisted.Token.ExpiresAt.After(started.Add(300*24*time.Hour)) {
 					t.Errorf("persisted expiry does not match the future connection fixture: %v", err)
 				}
-				r = execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + home}, "status", "--offline", "-v")
+				r = execute(t, bin, []string{"ABOT_HOME=" + home}, "status", "--offline", "-v")
 				if r.code != 0 || r.stderr != "" || !strings.Contains(r.stdout, "Connected as Tester (") || !strings.Contains(r.stdout, "(NOT encrypted)") ||
 					!strings.Contains(r.stdout, "  Backend           "+strings.TrimPrefix(backend.URL, "http://")+"\n") || strings.Contains(r.stdout, "test-token") {
 					t.Fatalf("offline status: %+v", r)
@@ -283,11 +289,11 @@ func TestBinaries(t *testing.T) {
 				if err != nil || string(afterStatus) != string(metadata) {
 					t.Error("status changed config")
 				}
-				r = execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + home}, "revoke-all")
+				r = execute(t, bin, []string{"ABOT_HOME=" + home}, "revoke-all")
 				if r.code != 2 || r.stdout != "" || r.stderr != "error: refusing to revoke without confirmation; pass --yes\n" {
 					t.Fatalf("noninteractive revoke: %+v", r)
 				}
-				r = execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + home}, "revoke-all", "--yes")
+				r = execute(t, bin, []string{"ABOT_HOME=" + home}, "revoke-all", "--yes")
 				if r.code != 0 || r.stdout != "✓ Access revoked for all CLIs. Local token removed.\n" || r.stderr != "" {
 					t.Fatalf("revoke: %+v", r)
 				}
@@ -298,7 +304,7 @@ func TestBinaries(t *testing.T) {
 				if err != nil || strings.Contains(string(metadata), "[token]") || !strings.Contains(string(metadata), "device_id") {
 					t.Error("incorrect metadata after revoke")
 				}
-				r = execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + home}, "status", "--offline")
+				r = execute(t, bin, []string{"ABOT_HOME=" + home}, "status", "--offline")
 				if r.code != 3 || !strings.HasPrefix(r.stdout, "Not connected.\n") || r.stderr != "" {
 					t.Fatalf("status after revoke: %+v", r)
 				}
@@ -311,7 +317,7 @@ func TestBinaries(t *testing.T) {
 					if viaHelp.code != 0 || viaHelp != viaFlag || viaHelp.stderr != "" || !strings.Contains(viaHelp.stdout, "Usage: "+name+" "+strings.Join(path, " ")) {
 						t.Fatalf("chats help: %+v / %+v", viaHelp, viaFlag)
 					}
-					for _, variable := range []string{"THE_AGENT_CLI_DEFAULT_CHAT", "THE_AGENT_CLI_DEFAULT_PLATFORM"} {
+					for _, variable := range []string{"ABOT_DEFAULT_CHAT", "ABOT_DEFAULT_PLATFORM"} {
 						if !strings.Contains(viaHelp.stdout, variable) {
 							t.Errorf("%v help omits %s", path, variable)
 						}
@@ -354,7 +360,7 @@ func TestBinaries(t *testing.T) {
 				}))
 				defer backend.Close()
 				home := filepath.Join(t.TempDir(), "state")
-				env := []string{"THE_AGENT_CLI_HOME=" + home, "THE_AGENT_CLI_API_URL=" + backend.URL, "THE_AGENT_CLI_TOKEN=" + secret}
+				env := []string{"ABOT_HOME=" + home, "ABOT_API_URL=" + backend.URL, "ABOT_TOKEN=" + secret}
 				got := execute(t, bin, env, "chats")
 				if got.code != 0 || got.stderr != "" || !strings.Contains(got.stdout, "Morpheus") || !strings.Contains(got.stdout, "matrix") || !strings.Contains(got.stdout, "untitled") || hits.Load() != 1 {
 					t.Fatalf("listing: %+v", got)
@@ -383,7 +389,7 @@ func TestBinaries(t *testing.T) {
 					t.Error("unknown chat changed the config")
 				}
 				backend.Close()
-				offline := []string{"THE_AGENT_CLI_HOME=" + home, "THE_AGENT_CLI_API_URL=invalid", "THE_AGENT_CLI_TOKEN=invalid"}
+				offline := []string{"ABOT_HOME=" + home, "ABOT_API_URL=invalid", "ABOT_TOKEN=invalid"}
 				got = execute(t, bin, offline, "chats", "default", "-v")
 				if got.code != 0 || got.stderr != "" || got.stdout != "Default chat: "+chatID+" (telegram · Morpheus, private)\n"+tip {
 					t.Fatalf("offline cached default: %+v", got)
@@ -396,8 +402,8 @@ func TestBinaries(t *testing.T) {
 				if got.code != 0 || got.stderr != "" || got.stdout != "Default platform: whatsapp\n"+tip {
 					t.Fatalf("offline platform: %+v", got)
 				}
-				got = execute(t, bin, append(offline, "THE_AGENT_CLI_DEFAULT_CHAT=c7"), "chats", "default", "--clear")
-				if got.code != 0 || got.stdout != "✓ Default cleared\n" || got.stderr != "warning: THE_AGENT_CLI_DEFAULT_CHAT is set and overrides the stored default\n" {
+				got = execute(t, bin, append(offline, "ABOT_DEFAULT_CHAT=c7"), "chats", "default", "--clear")
+				if got.code != 0 || got.stdout != "✓ Default cleared\n" || got.stderr != "warning: ABOT_DEFAULT_CHAT is set and overrides the stored default\n" {
 					t.Fatalf("offline clear with override: %+v", got)
 				}
 				got = execute(t, bin, offline, "chats", "default")
@@ -441,7 +447,7 @@ func TestBinaries(t *testing.T) {
 						defer backend.Close()
 
 						home := filepath.Join(t.TempDir(), "home")
-						env := []string{"THE_AGENT_CLI_HOME=" + home, "THE_AGENT_CLI_API_URL=" + backend.URL, "THE_AGENT_CLI_TOKEN=" + tc.token}
+						env := []string{"ABOT_HOME=" + home, "ABOT_API_URL=" + backend.URL, "ABOT_TOKEN=" + tc.token}
 						const unchecked = "  Last checked      never checked\n"
 						offline := execute(t, bin, env, "status", "--offline", "-v")
 						if offline.code != tc.exit || offline.stderr != "" || hits.Load() != 0 ||
@@ -513,7 +519,7 @@ func TestNotifyBuilds(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			bin := binary(t, name)
 			help := run(t, bin, "notify", "--help")
-			if help.code != 0 || !strings.Contains(help.stdout, "Usage: "+name+" notify") || !strings.Contains(help.stdout, "THE_AGENT_CLI_DEFAULT_CHAT") {
+			if help.code != 0 || !strings.Contains(help.stdout, "Usage: "+name+" notify") || !strings.Contains(help.stdout, "ABOT_DEFAULT_CHAT") {
 				t.Fatal(help)
 			}
 			for _, args := range [][]string{{"notify", "hi"}, {"notify", "--chat", "c1", "hi"}} {
@@ -543,7 +549,7 @@ func TestNotifyBuilds(t *testing.T) {
 			}))
 			defer backend.Close()
 			home := filepath.Join(t.TempDir(), "absent")
-			env := []string{"THE_AGENT_CLI_HOME=" + home, "THE_AGENT_CLI_API_URL=" + backend.URL, "THE_AGENT_CLI_TOKEN=" + secret}
+			env := []string{"ABOT_HOME=" + home, "ABOT_API_URL=" + backend.URL, "ABOT_TOKEN=" + secret}
 			got = execute(t, bin, env, "notify", "--platform", "whatsapp", "Backup finished", "-v")
 			warning := "warning: low credit balance: 42.37 credits left; top up in the agent's chat settings\n"
 			if got.code != 0 || got.stdout != "✓ Sent to WhatsApp · Morpheus (private)\n" || got.stderr != "Calling backend…\n"+warning {
@@ -551,7 +557,7 @@ func TestNotifyBuilds(t *testing.T) {
 			}
 			cmd := exec.CommandContext(t.Context(), bin, "notify", "--platform", "whatsapp")
 			for _, kv := range os.Environ() {
-				if !strings.HasPrefix(kv, "THE_AGENT_CLI_") {
+				if !strings.HasPrefix(kv, "ABOT_") {
 					cmd.Env = append(cmd.Env, kv)
 				}
 			}
@@ -578,7 +584,7 @@ func TestUnlockBuilds(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			bin := binary(t, name)
 			help := run(t, bin, "unlock", "--help")
-			if help.code != 0 || !strings.Contains(help.stdout, "Usage: "+name+" unlock") || !strings.Contains(help.stdout, "THE_AGENT_CLI_PASSPHRASE") {
+			if help.code != 0 || !strings.Contains(help.stdout, "Usage: "+name+" unlock") || !strings.Contains(help.stdout, "ABOT_PASSPHRASE") {
 				t.Fatal(help)
 			}
 			got := run(t, bin, "unlock")
@@ -589,8 +595,8 @@ func TestUnlockBuilds(t *testing.T) {
 			if got.code != 2 || got.stdout != "" {
 				t.Fatal(got)
 			}
-			got = execute(t, bin, []string{"THE_AGENT_CLI_HOME=" + filepath.Join(t.TempDir(), "absent"), "THE_AGENT_CLI_TOKEN=already-set"}, "unlock")
-			if got.code != 0 || got.stdout != "" || got.stderr != "Already unlocked: THE_AGENT_CLI_TOKEN is set in this environment.\n" {
+			got = execute(t, bin, []string{"ABOT_HOME=" + filepath.Join(t.TempDir(), "absent"), "ABOT_TOKEN=already-set"}, "unlock")
+			if got.code != 0 || got.stdout != "" || got.stderr != "Already unlocked: ABOT_TOKEN is set in this environment.\n" {
 				t.Fatal(got)
 			}
 			completion := run(t, bin, "__complete", "unlock", "--shell", "")
@@ -616,7 +622,7 @@ func TestSkillBinaries(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Chdir(cwd)
-			env := []string{"HOME=" + home, "USERPROFILE=" + home, "CLAUDE_CONFIG_DIR=", "THE_AGENT_CLI_HOME=" + state, "THE_AGENT_CLI_TOKEN=private-token-value", "THE_AGENT_CLI_PASSPHRASE=private-passphrase-value"}
+			env := []string{"HOME=" + home, "USERPROFILE=" + home, "CLAUDE_CONFIG_DIR=", "ABOT_HOME=" + state, "ABOT_TOKEN=private-token-value", "ABOT_PASSPHRASE=private-passphrase-value"}
 			check := func(code int, args ...string) result {
 				t.Helper()
 				got := execute(t, bin, env, args...)

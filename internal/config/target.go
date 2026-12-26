@@ -8,7 +8,7 @@ type Target struct {
 	Platform string
 }
 
-// DefaultTarget is THE_AGENT_CLI_DEFAULT_CHAT, else THE_AGENT_CLI_DEFAULT_PLATFORM, else the default in
+// DefaultTarget is ABOT_DEFAULT_CHAT, else ABOT_DEFAULT_PLATFORM, else the default in
 // the config file. Empty variables count as unset. A platform in the environment must be telegram or
 // whatsapp (any case) even when a chat takes precedence, otherwise the error is an *InvalidPlatformError.
 func DefaultTarget(getenv func(string) string, f File) (Target, error) {

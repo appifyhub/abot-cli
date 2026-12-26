@@ -13,7 +13,7 @@ import (
 
 const (
 	deviceID = "6b8f0d3e-2a1c-4e55-9a37-0c1d2e3f4a5b"
-	service  = "agent-cli"
+	service  = "abot"
 )
 
 var token = testkit.NewToken(testkit.TokenClaims{

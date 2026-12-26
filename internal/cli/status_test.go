@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	statusTestURL     = "https://agent.example.test"
+	statusTestURL     = "https://abot.example.test"
 	statusNewer       = `{"status":"ok","service_version":"5.41.0","cli_version":"v1.10.0"}`
 	statusOK          = "\n  Backend status    ok\n  Backend version   5.41.0\n"
 	statusUnavailable = "\n  Backend status    unavailable\n  Backend version   unavailable\n  Latest CLI        unavailable\n"
@@ -284,7 +284,7 @@ func TestStatusWritesLocalReportBeforeOneBoundedRequest(t *testing.T) {
 		t.Errorf("request deadline %v; want between %v and %v", deadline, earliest, latest)
 	}
 	checkStatusRequest(t, req)
-	if req.URL.Scheme+"://"+req.URL.Host != statusTestURL || req.Header.Get("User-Agent") != "agent-cli/1.9.9 (linux/amd64)" {
+	if req.URL.Scheme+"://"+req.URL.Host != statusTestURL || req.Header.Get("User-Agent") != "abot/1.9.9 (linux/amd64)" {
 		t.Errorf("wrong address or User-Agent for status request: %s, %q", req.URL, req.Header.Get("User-Agent"))
 	}
 	if got := out.String(); got != "stdout:"+local {

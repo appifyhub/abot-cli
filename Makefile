@@ -1,8 +1,8 @@
 .PHONY: build build-all test e2e lint fmt snapshot
 
-# the generic build, into bin/agent-cli
+# bin/abot for this machine
 build:
-	sh tools/build agent-cli
+	sh tools/build abot
 
 # every variant for this machine, into bin/
 build-all:

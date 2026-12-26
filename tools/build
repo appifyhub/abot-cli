@@ -7,7 +7,7 @@
 # release archives for every platform are built by tools/release through GoReleaser
 
 usage() {
-    echoerr "Usage: $0 {abot|agent-cli|abot-dev|agent-cli-dev}"
+    echoerr "Usage: $0 {abot|abot-dev}"
 }
 
 if [ ! -f "go.mod" ]; then

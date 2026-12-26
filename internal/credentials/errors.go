@@ -19,8 +19,8 @@ var (
 	ErrLocked = errors.New("the token is locked")
 	// ErrNotConnected means no token is stored, or the stored one is gone.
 	ErrNotConnected = errors.New("not connected")
-	// ErrInvalidEnvToken means THE_AGENT_CLI_TOKEN is not shaped like a CLI token.
-	ErrInvalidEnvToken = errors.New("THE_AGENT_CLI_TOKEN is not a valid CLI token")
+	// ErrInvalidEnvToken means ABOT_TOKEN is not shaped like a CLI token.
+	ErrInvalidEnvToken = errors.New("ABOT_TOKEN is not a valid CLI token")
 
 	// ErrNoKeychain means the keychain was requested explicitly and cannot be used.
 	ErrNoKeychain = errors.New("no keychain is available")

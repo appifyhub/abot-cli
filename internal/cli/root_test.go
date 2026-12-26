@@ -33,15 +33,15 @@ func TestRootHelpGolden(t *testing.T) {
 func TestRootHelpSpecLines(t *testing.T) {
 	res := runOn(t, "linux", "--help")
 	lines := strings.Split(res.Stdout, "\n")
-	if lines[0] != "agent-cli – command-line access to your agent: connect this machine and send notifications to your chats. More at https://agent.appifyhub.com" {
+	if lines[0] != "abot – command-line access to your agent: connect this machine and send notifications to your chats. More at https://abot.appifyhub.com" {
 		t.Errorf("description line: %q", lines[0])
 	}
-	if lines[1] != "Usage: agent-cli <command> [flags]" {
+	if lines[1] != "Usage: abot <command> [flags]" {
 		t.Errorf("usage line: %q", lines[1])
 	}
 	for _, want := range []string{
 		"Flags: -v/--verbose, -h/--help, --version",
-		"Environment: THE_AGENT_CLI_TOKEN, THE_AGENT_CLI_DEFAULT_CHAT, THE_AGENT_CLI_DEFAULT_PLATFORM, THE_AGENT_CLI_PASSPHRASE, THE_AGENT_CLI_API_URL, THE_AGENT_CLI_HOME, NO_COLOR",
+		"Environment: ABOT_TOKEN, ABOT_DEFAULT_CHAT, ABOT_DEFAULT_PLATFORM, ABOT_PASSPHRASE, ABOT_API_URL, ABOT_HOME, NO_COLOR",
 		"Exit codes: 0 ok · 1 failure · 2 usage error · 3 not connected or locked · 4 chat unreachable · 5 insufficient credits · 6 rate limited",
 	} {
 		if !strings.Contains(res.Stdout, want+"\n") {
@@ -61,7 +61,7 @@ func TestEveryHelpFormPrintsTheSameText(t *testing.T) {
 }
 
 func TestCommandNameComesFromTheBuild(t *testing.T) {
-	for _, name := range []string{"agent-cli", "agent-cli-dev", "abot", "abot-dev"} {
+	for _, name := range []string{"abot", "abot-dev"} {
 		deps := testkit.NewDeps(testkit.WithBuild(buildinfo.Info{Name: name}))
 		lines := strings.Split(testkit.Run(t, deps, "--help").Stdout, "\n")
 		if !strings.HasPrefix(lines[0], name+" – command-line access") || lines[1] != "Usage: "+name+" <command> [flags]" {
@@ -80,9 +80,9 @@ func TestCommandNameComesFromTheBuild(t *testing.T) {
 }
 
 func TestProductURLComesFromTheBuild(t *testing.T) {
-	deps := testkit.NewDeps(testkit.WithBuild(buildinfo.Info{ProductURL: "https://example.test/agent"}))
+	deps := testkit.NewDeps(testkit.WithBuild(buildinfo.Info{ProductURL: "https://example.test/abot"}))
 	first, _, _ := strings.Cut(testkit.Run(t, deps, "--help").Stdout, "\n")
-	if !strings.HasSuffix(first, "More at https://example.test/agent") {
+	if !strings.HasSuffix(first, "More at https://example.test/abot") {
 		t.Errorf("first line: %q", first)
 	}
 }
@@ -92,7 +92,7 @@ func TestVersionOutput(t *testing.T) {
 		testkit.WithPlatform("darwin", "arm64"),
 		testkit.WithBuild(buildinfo.Info{Version: "0.1.0", Commit: "1a2b3c4", Date: "2026-11-14"}),
 	)
-	const line = "agent-cli 0.1.0 (darwin/arm64, 2026-11-14)\n"
+	const line = "abot 0.1.0 (darwin/arm64, 2026-11-14)\n"
 	cases := []struct {
 		args []string
 		want string
@@ -108,7 +108,7 @@ func TestVersionOutput(t *testing.T) {
 		}
 	}
 	local := testkit.Run(t, testkit.NewDeps(), "--version")
-	if local.Stdout != "agent-cli "+agentcli.Version()+" (linux/amd64, unknown)\n" {
+	if local.Stdout != "abot "+agentcli.Version()+" (linux/amd64, unknown)\n" {
 		t.Errorf("local build: %q", local.Stdout)
 	}
 }
@@ -135,7 +135,7 @@ func TestVerboseIsAcceptedBeforeAndAfterASubcommand(t *testing.T) {
 func TestCompletionScripts(t *testing.T) {
 	for _, shell := range []string{"bash", "zsh", "fish", "powershell"} {
 		res := runOn(t, "linux", "completion", shell)
-		if res.Code != 0 || res.Stderr != "" || !strings.Contains(res.Stdout, "agent-cli") || len(res.Stdout) < 200 {
+		if res.Code != 0 || res.Stderr != "" || !strings.Contains(res.Stdout, "abot") || len(res.Stdout) < 200 {
 			t.Errorf("%s: code %d, stderr %q", shell, res.Code, res.Stderr)
 		}
 	}
@@ -172,7 +172,7 @@ func TestServerIsUnknown(t *testing.T) {
 		panic("unknown command must not contact the backend")
 	})))
 	got := testkit.Run(t, d, "server")
-	if got.Code != 2 || got.Stdout != "" || got.Stderr != "error: unknown command \"server\" for \"agent-cli\"\n" {
+	if got.Code != 2 || got.Stdout != "" || got.Stderr != "error: unknown command \"server\" for \"abot\"\n" {
 		t.Fatal(got)
 	}
 }
@@ -194,11 +194,11 @@ func TestUsageErrorsAreOneLine(t *testing.T) {
 		args       []string
 		wantStderr string
 	}{
-		{[]string{"frobnicate"}, "error: unknown command \"frobnicate\" for \"agent-cli\"\n"},
+		{[]string{"frobnicate"}, "error: unknown command \"frobnicate\" for \"abot\"\n"},
 		{[]string{"completion", "--nope"}, "error: unknown flag: --nope\n"},
 		{[]string{"--nope"}, "error: unknown flag: --nope\n"},
 		{[]string{"help", "nope"}, "error: unknown help topic \"nope\"\n"},
-		{[]string{"\x1b[31mred"}, "error: unknown command \"red\" for \"agent-cli\"\n"},
+		{[]string{"\x1b[31mred"}, "error: unknown command \"red\" for \"abot\"\n"},
 	}
 	for _, c := range cases {
 		if res := runOn(t, "linux", c.args...); res.Code != 2 || res.Stdout != "" || res.Stderr != c.wantStderr {
@@ -266,7 +266,7 @@ func TestEveryCommandHelpListsExamplesEnvironmentAndExitCodes(t *testing.T) {
 func TestInformationalCommandsLeaveTheHomeMissing(t *testing.T) {
 	root := t.TempDir()
 	home := filepath.Join(root, "missing-home")
-	deps := testkit.NewDeps(testkit.WithEnv(map[string]string{"THE_AGENT_CLI_HOME": home}))
+	deps := testkit.NewDeps(testkit.WithEnv(map[string]string{"ABOT_HOME": home}))
 	t.Chdir(root)
 
 	for _, args := range [][]string{
@@ -283,7 +283,7 @@ func TestInformationalCommandsLeaveTheHomeMissing(t *testing.T) {
 		testkit.Run(t, deps, args...)
 	}
 	if _, err := os.Stat(home); !os.IsNotExist(err) {
-		t.Errorf("THE_AGENT_CLI_HOME was created: %v", err)
+		t.Errorf("ABOT_HOME was created: %v", err)
 	}
 	if entries, err := os.ReadDir(root); err != nil || len(entries) != 0 {
 		t.Errorf("commands wrote files: %v, %v", entries, err)
@@ -299,19 +299,19 @@ func TestChatsPlatformCompletionAndBuildNamedHelp(t *testing.T) {
 	if _, err := os.Stat(r.home); !os.IsNotExist(err) {
 		t.Error("completion created state")
 	}
-	for _, name := range []string{"agent-cli", "agent-cli-dev"} {
+	for _, name := range []string{"abot", "abot-dev"} {
 		r.deps.Build.Name = name
 		for _, path := range [][]string{{"chats"}, {"chats", "default"}} {
 			help := testkit.Run(t, r.deps, append([]string{"help"}, path...)...)
 			if help.Code != 0 || help.Stderr != "" || !strings.Contains(help.Stdout, "Usage: "+name+" "+strings.Join(path, " ")) {
 				t.Fatal(help)
 			}
-			for _, variable := range []string{"THE_AGENT_CLI_DEFAULT_CHAT", "THE_AGENT_CLI_DEFAULT_PLATFORM"} {
+			for _, variable := range []string{"ABOT_DEFAULT_CHAT", "ABOT_DEFAULT_PLATFORM"} {
 				if !strings.Contains(help.Stdout, variable) {
 					t.Errorf("%v help omits %s", path, variable)
 				}
 			}
-			if strings.Contains(help.Stdout, "agent.cloud.appifyhub.com") {
+			if strings.Contains(help.Stdout, "abot.example.test") {
 				t.Error("chats help embeds a hosted backend URL")
 			}
 		}
@@ -325,7 +325,7 @@ func skillTestDeps(t *testing.T) (cli.Deps, string, string) {
 	if err := os.MkdirAll(cwd, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	d := testkit.NewDeps(testkit.WithEnv(map[string]string{"THE_AGENT_CLI_TOKEN": "private-token-value", "THE_AGENT_CLI_PASSPHRASE": "private-passphrase-value", "THE_AGENT_CLI_HOME": filepath.Join(root, "cli-state")}))
+	d := testkit.NewDeps(testkit.WithEnv(map[string]string{"ABOT_TOKEN": "private-token-value", "ABOT_PASSPHRASE": "private-passphrase-value", "ABOT_HOME": filepath.Join(root, "cli-state")}))
 	d.UserHomeDir = func() (string, error) { return home, nil }
 	d.Getwd = func() (string, error) { return cwd, nil }
 	return d, home, cwd
@@ -338,13 +338,13 @@ func TestSkillGuideAndPointer(t *testing.T) {
 		d.Text = text.MustNew(goos)
 		for _, args := range [][]string{{"skill", "show"}, {"skill", "show", "--pointer"}} {
 			got := testkit.Run(t, d, args...)
-			if got.Code != 0 || got.Stderr != "" || !strings.Contains(got.Stdout, "agent-cli") {
+			if got.Code != 0 || got.Stderr != "" || !strings.Contains(got.Stdout, "abot") {
 				t.Fatal(got)
 			}
 			testkit.AssertNoSecret(t, "private-token-value", got.Stdout, got.Stderr)
 			testkit.AssertNoSecret(t, "private-passphrase-value", got.Stdout, got.Stderr)
 			if len(args) == 3 {
-				if strings.Count(strings.TrimSpace(got.Stdout), "\n") >= 6 || !strings.Contains(got.Stdout, "agent-cli skill show") {
+				if strings.Count(strings.TrimSpace(got.Stdout), "\n") >= 6 || !strings.Contains(got.Stdout, "abot skill show") {
 					t.Fatal(got)
 				}
 			} else {
@@ -368,7 +368,7 @@ func TestSkillGuideAndPointer(t *testing.T) {
 	d, _, _ := skillTestDeps(t)
 	d.Build = buildinfo.Resolve(buildinfo.Info{Name: "abot-dev"})
 	got := testkit.Run(t, d, "skill", "show")
-	if got.Code != 0 || got.Stderr != "" || strings.Contains(got.Stdout, "agent-cli") || strings.Contains(got.Stdout, "abot-dev server ") {
+	if got.Code != 0 || got.Stderr != "" || strings.Contains(got.Stdout, "agent-cli") || strings.Contains(got.Stdout, "abot notify") || strings.Contains(got.Stdout, "abot-dev server ") {
 		t.Fatal(got)
 	}
 	for _, want := range []string{"abot-dev notify", "Run abot-dev status --offline first.", "the user may run abot-dev status without --offline."} {
@@ -417,7 +417,7 @@ func TestSkillInstallStatusRemove(t *testing.T) {
 		if project {
 			scope, root = "--project", cwd
 		}
-		path := filepath.Join(root, ".agents", "skills", "agent-cli", "SKILL.md")
+		path := filepath.Join(root, ".agents", "skills", "abot", "SKILL.md")
 		run := func(wantCode int, want string, args ...string) testkit.Result {
 			t.Helper()
 			got := testkit.Run(t, d, append([]string{"skill"}, args...)...)
@@ -494,16 +494,16 @@ func TestSkillNativeLocationsAndIsolation(t *testing.T) {
 				root = cwd
 				args = append(args, "--project")
 			}
-			want := filepath.Join(root, ".agents", "skills", "agent-cli", "SKILL.md")
+			want := filepath.Join(root, ".agents", "skills", "abot", "SKILL.md")
 			if a == "claude" {
 				if project {
-					want = filepath.Join(cwd, ".claude", "skills", "agent-cli", "SKILL.md")
+					want = filepath.Join(cwd, ".claude", "skills", "abot", "SKILL.md")
 				} else {
-					want = filepath.Join(override, "skills", "agent-cli", "SKILL.md")
+					want = filepath.Join(override, "skills", "abot", "SKILL.md")
 				}
 			}
 			if a == "antigravity" && !project {
-				want = filepath.Join(home, ".gemini", "config", "skills", "agent-cli", "SKILL.md")
+				want = filepath.Join(home, ".gemini", "config", "skills", "abot", "SKILL.md")
 			}
 			if got := testkit.Run(t, d, args...); got.Code != 0 {
 				t.Fatal(got)
@@ -521,7 +521,7 @@ func TestSkillNativeLocationsAndIsolation(t *testing.T) {
 	if got := testkit.Run(t, d, "skill", "remove", "--project", "--all"); got.Code != 0 {
 		t.Fatal(got)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".agents", "skills", "agent-cli", "SKILL.md")); err != nil {
+	if _, err := os.Stat(filepath.Join(home, ".agents", "skills", "abot", "SKILL.md")); err != nil {
 		t.Fatal("project removal affected user", err)
 	}
 	if got := testkit.Run(t, d, "skill", "remove", "--all"); got.Code != 0 {
@@ -537,7 +537,7 @@ func TestSkillNativeLocationsAndIsolation(t *testing.T) {
 
 func TestSkillUnreadableAndWriteFailure(t *testing.T) {
 	d, home, _ := skillTestDeps(t)
-	path := filepath.Join(home, ".agents", "skills", "agent-cli", "SKILL.md")
+	path := filepath.Join(home, ".agents", "skills", "abot", "SKILL.md")
 	if err := os.MkdirAll(path, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -546,7 +546,7 @@ func TestSkillUnreadableAndWriteFailure(t *testing.T) {
 		t.Fatal(got)
 	}
 	got = testkit.Run(t, d, "skill", "install", "codex")
-	if got.Code != 1 || !strings.HasPrefix(got.Stderr, "error: ") || !strings.Contains(got.Stderr, "agent-cli") {
+	if got.Code != 1 || !strings.HasPrefix(got.Stderr, "error: ") || !strings.Contains(got.Stderr, "abot") {
 		t.Fatal(got)
 	}
 	d.Getwd = func() (string, error) { return "", errors.New("cwd unavailable") }

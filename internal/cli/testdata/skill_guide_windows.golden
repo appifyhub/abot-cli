@@ -1,38 +1,38 @@
-# agent-cli: notifications for the user's own chats
+# abot: notifications for the user's own chats
 
 ## Critical rules
 
-Use agent-cli to notify the user through their agent, not to message other people.
+Use abot to notify the user through their agent, not to message other people.
 Send only when the user requested a notification, a long task has finished, or work needs their attention.
 Keep messages short and plain text. Never include secrets, credentials or private data.
 Never request, type, store or repeat a connect key, token or passphrase.
 Never read or print config.toml or the credentials file to diagnose a connection.
-Never run agent-cli revoke-all or agent-cli connect --store unsafe without the user's explicit request.
+Never run abot revoke-all or abot connect --store unsafe without the user's explicit request.
 
 ## Check readiness
 
-Run agent-cli status --offline first. It sends no requests and writes no state; it reports local readiness and the last backend check time, not server-side token validity.
+Run abot status --offline first. It sends no requests and writes no state; it reports local readiness and the last backend check time, not server-side token validity.
 If it exits 3 or reports not connected, locked or expired, stop and ask the user to fix the connection in their own terminal.
-For a new or expired connection, the user runs agent-cli connect with a fresh key themselves.
-For a locked passphrase connection, ask the user to apply agent-cli unlock --shell pwsh | Invoke-Expression in the terminal that launches the agent, then resume from an environment that inherits the unlocked token.
+For a new or expired connection, the user runs abot connect with a fresh key themselves.
+For a locked passphrase connection, ask the user to apply abot unlock --shell pwsh | Invoke-Expression in the terminal that launches the agent, then resume from an environment that inherits the unlocked token.
 Do not try to answer secret prompts: agents have no interactive terminal for this flow.
-For backend diagnostics, the user may run agent-cli status without --offline. It records the check time for that backend. Its exit code reports local readiness, not backend health.
+For backend diagnostics, the user may run abot status without --offline. It records the check time for that backend. Its exit code reports local readiness, not backend health.
 
 ## Send a notification
 
-agent-cli notify "Build finished"
-echo "Build finished" | agent-cli notify
-agent-cli notify --platform telegram "Build finished"
-agent-cli notify --platform whatsapp "Build finished"
-agent-cli notify --chat "<chat-id>" "Build finished"
-agent-cli notify "Before and after" --attach ./before.png --attach "./after, revised.png"
+abot notify "Build finished"
+echo "Build finished" | abot notify
+abot notify --platform telegram "Build finished"
+abot notify --platform whatsapp "Build finished"
+abot notify --chat "<chat-id>" "Build finished"
+abot notify "Before and after" --attach ./before.png --attach "./after, revised.png"
 
-Choose --chat or --platform, never both. Run agent-cli chats to list valid chat IDs.
+Choose --chat or --platform, never both. Run abot chats to list valid chat IDs.
 Flags override environment defaults, which override the stored default.
-THE_AGENT_CLI_DEFAULT_CHAT takes precedence over THE_AGENT_CLI_DEFAULT_PLATFORM.
+ABOT_DEFAULT_CHAT takes precedence over ABOT_DEFAULT_PLATFORM.
 Without a target, the backend uses the user's latest private chat.
-agent-cli chats default shows the effective target offline.
-Only on the user's request, change it with agent-cli chats default --set "<chat-id>", --platform telegram or --platform whatsapp, or --clear.
+abot chats default shows the effective target offline.
+Only on the user's request, change it with abot chats default --set "<chat-id>", --platform telegram or --platform whatsapp, or --clear.
 Success is silent. Use --verbose only when delivery details are needed.
 Pass the message as one argument or pipe it on stdin. With attachments, the message is optional.
 Pass --attach once per file, in delivery order. An optional message captions the first file only. Piped captions over 4096 characters or 16 KiB of input fail.
@@ -46,5 +46,5 @@ Ask the user to resolve connection, chat-access or credit problems. Stop on rate
 
 ## Discover current behavior
 
-Run agent-cli <command> --help for current usage.
-Run agent-cli env to inspect supported environment settings.
+Run abot <command> --help for current usage.
+Run abot env to inspect supported environment settings.

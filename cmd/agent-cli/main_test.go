@@ -10,11 +10,11 @@ import (
 )
 
 // the process-level tests re-execute this test binary as the program itself
-const helperEnv = "THE_AGENT_CLI_TEST_RUN_MAIN"
+const helperEnv = "ABOT_TEST_RUN_MAIN"
 
 func TestMain(m *testing.M) {
 	if os.Getenv(helperEnv) == "1" {
-		os.Args = []string{"agent-cli"}
+		os.Args = []string{"abot"}
 		if args := os.Getenv(helperEnv + "_ARGS"); args != "" {
 			os.Args = append(os.Args, strings.Split(args, "\x1f")...)
 		}
@@ -30,7 +30,7 @@ func runProcess(t *testing.T, args ...string) (code int, stdout, stderr string) 
 	cmd.Env = append(os.Environ(),
 		helperEnv+"=1",
 		helperEnv+"_ARGS="+strings.Join(args, "\x1f"),
-		"THE_AGENT_CLI_HOME="+filepath.Join(t.TempDir(), "missing"),
+		"ABOT_HOME="+filepath.Join(t.TempDir(), "missing"),
 	)
 	var out, errBuf strings.Builder
 	cmd.Stdout, cmd.Stderr = &out, &errBuf
@@ -53,9 +53,9 @@ func TestExitCodesReachTheOS(t *testing.T) {
 		wantStdout string
 		wantStderr string
 	}{
-		{[]string{"--version"}, 0, "agent-cli ", ""},
-		{nil, 0, "agent-cli – command-line access to your agent", ""},
-		{[]string{"frobnicate"}, 2, "", "error: unknown command \"frobnicate\" for \"agent-cli\"\n"},
+		{[]string{"--version"}, 0, "abot ", ""},
+		{nil, 0, "abot – command-line access to your agent", ""},
+		{[]string{"frobnicate"}, 2, "", "error: unknown command \"frobnicate\" for \"abot\"\n"},
 		{[]string{"completion", "tcsh"}, 2, "", "error: unsupported shell \"tcsh\"; use bash, zsh, fish or powershell\n"},
 	}
 	for _, c := range cases {

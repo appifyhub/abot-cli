@@ -12,9 +12,10 @@ import (
 )
 
 const (
-	stagingURL    = "https://staging.agent.cloud.appifyhub.com"
-	productionURL = "https://agent.cloud.appifyhub.com"
-	localURL      = "http://localhost"
+	defaultLocalURL = "http://localhost"
+	devURL          = "https://dev.abot.example.test"
+	productionURL   = "https://abot.example.test"
+	productURL      = "https://abot.appifyhub.com"
 )
 
 func skipOnWindows(t *testing.T) {
@@ -57,7 +58,7 @@ func run(t *testing.T, dir string, env []string, script string, args ...string) 
 	cmd := exec.CommandContext(t.Context(), "sh", append([]string{script}, args...)...)
 	cmd.Dir = dir
 	for _, kv := range os.Environ() {
-		if !strings.HasPrefix(kv, "THE_AGENT_CLI_") {
+		if !strings.HasPrefix(kv, "ABOT_") {
 			cmd.Env = append(cmd.Env, kv)
 		}
 	}
@@ -176,20 +177,33 @@ func TestBumpRefusesToRunOutsideTheProjectRoot(t *testing.T) {
 
 func TestBuildVariants(t *testing.T) {
 	skipOnWindows(t)
-	t.Setenv("THE_AGENT_CLI_BUILD_API_URL", "https://ambient.example.test")
+	t.Setenv("ABOT_BUILD_API_URL", "https://ambient.example.test")
 	repo, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
 	}
 	cases := []struct {
-		variant, url string
-		env          []string
+		variant, apiURL, productURL string
+		env                         []string
 	}{
-		{"abot", productionURL, nil},
-		{"abot-dev", stagingURL, nil},
-		{"agent-cli", localURL, nil},
-		{"agent-cli-dev", localURL, nil},
-		{"abot", "https://from-env.test", []string{"THE_AGENT_CLI_BUILD_API_URL=https://from-env.test"}},
+		{"abot", defaultLocalURL, productURL, nil},
+		{"abot-dev", defaultLocalURL, productURL, nil},
+		{
+			"abot",
+			"https://from-env.test",
+			"https://product-env.test",
+			[]string{
+				"ABOT_BUILD_API_URL=https://from-env.test",
+				"ABOT_BUILD_PRODUCT_URL=https://product-env.test",
+			},
+		},
+	}
+	foreignURLs := []string{
+		devURL,
+		productionURL,
+		"https://from-env.test",
+		"https://ambient.example.test",
+		"https://product-env.test",
 	}
 	for _, c := range cases {
 		out := t.TempDir()
@@ -204,14 +218,25 @@ func TestBuildVariants(t *testing.T) {
 		if !strings.HasPrefix(string(version), c.variant+" ") {
 			t.Errorf("%s: version line %q does not start with the command name", c.variant, version)
 		}
-		// every binary carries the localhost default, so only the hosted URLs tell the variants apart
-		content := read(t, binary)
-		if !strings.Contains(content, c.url) {
-			t.Errorf("%s: binary lacks its API URL %s", c.variant, c.url)
+		envCmd := exec.CommandContext(t.Context(), binary, "env")
+		envCmd.Env = []string{"ABOT_HOME=" + out}
+		envOut, err := envCmd.Output()
+		if err != nil {
+			t.Fatalf("%s env: %v", c.variant, err)
 		}
-		for _, url := range []string{stagingURL, productionURL, "https://from-env.test", "https://ambient.example.test"} {
-			if url != c.url && strings.Contains(content, url) {
-				t.Errorf("%s: binary contains the foreign API URL %s", c.variant, url)
+		if !strings.Contains(string(envOut), "ABOT_API_URL: not set, using "+c.apiURL+"\n") {
+			t.Errorf("%s env output %q lacks built-in API URL %s", c.variant, envOut, c.apiURL)
+		}
+		content := read(t, binary)
+		if !strings.Contains(content, c.apiURL) {
+			t.Errorf("%s: binary lacks its API URL %s", c.variant, c.apiURL)
+		}
+		if !strings.Contains(content, c.productURL) {
+			t.Errorf("%s: binary lacks its product URL %s", c.variant, c.productURL)
+		}
+		for _, url := range foreignURLs {
+			if url != c.apiURL && url != c.productURL && strings.Contains(content, url) {
+				t.Errorf("%s: binary contains the foreign URL %s", c.variant, url)
 			}
 		}
 	}
@@ -223,7 +248,7 @@ func TestBuildRejectsUnknownVariants(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, args := range [][]string{{}, {"prod"}, {"staging"}, {"abot", "abot-dev"}} {
+	for _, args := range [][]string{{}, {"prod"}, {"staging"}, {"agent-cli"}, {"agent-cli-dev"}, {"abot", "abot-dev"}} {
 		if code, _ := run(t, repo, []string{"OUT_DIR=" + t.TempDir()}, "tools/build", args...); code == 0 {
 			t.Errorf("tools/build %v must fail", args)
 		}
@@ -257,12 +282,12 @@ func newReleaseRepo(t *testing.T, version string, steps ...string) releaseRepo {
 	stub := `#!/bin/sh
 {
   printf 'call %s %s\n' "$(basename "$0")" "$*"
-  env | grep -E '^(THE_AGENT_CLI_|GORELEASER_)' | sort
+  env | grep -E '^(ABOT_|GORELEASER_)' | sort
 } >> "$STUB_LOG"
 [ "$(basename "$0")" = goreleaser ] && exit "${STUB_EXIT:-0}"
 exit 0
 `
-	for _, name := range []string{"goreleaser", "gh"} {
+	for _, name := range []string{"goreleaser", "gh", "homebrew-formula"} {
 		path := filepath.Join(base, "bin", name)
 		write(t, path, stub)
 		if err := os.Chmod(path, 0o700); err != nil {
@@ -289,10 +314,11 @@ func (r releaseRepo) run(t *testing.T, env []string, args ...string) (int, strin
 	env = append([]string{
 		"GORELEASER=" + filepath.Join(bin, "goreleaser"),
 		"GH=" + filepath.Join(bin, "gh"),
+		"HOMEBREW_FORMULA=" + filepath.Join(bin, "homebrew-formula"),
 		"STUB_LOG=" + r.stubLog,
 		"GITHUB_OUTPUT=" + r.output,
-		"THE_AGENT_CLI_BUILD_API_URL=",
-		"THE_AGENT_CLI_BUILD_PRODUCT_URL=",
+		"ABOT_BUILD_API_URL=",
+		"ABOT_BUILD_PRODUCT_URL=",
 	}, env...)
 	return run(t, r.root, env, "tools/release", args...)
 }
@@ -330,7 +356,7 @@ func assertContainsAll(t *testing.T, what, got string, wants ...string) {
 
 func TestReleaseGA(t *testing.T) {
 	r := newReleaseRepo(t, "0.2.0\n", "first", "tag:v0.1.0-beta", "tag:v0.1.0", "second", "tag:v0.2.0-beta", "third")
-	code, out := r.run(t, []string{"THE_AGENT_CLI_BUILD_API_URL=https://ignored.test"}, "ga")
+	code, out := r.run(t, []string{"ABOT_BUILD_API_URL=" + productionURL}, "ga")
 	if code != 0 {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
@@ -338,15 +364,16 @@ func TestReleaseGA(t *testing.T) {
 		"call goreleaser release --clean",
 		"GORELEASER_CURRENT_TAG=v0.2.0\n",
 		"GORELEASER_PREVIOUS_TAG=v0.1.0\n",
-		"THE_AGENT_CLI_BRANDED_NAME=abot\n",
-		"THE_AGENT_CLI_BRANDED_API_URL="+productionURL+"\n",
-		"THE_AGENT_CLI_GENERIC_NAME=agent-cli\n",
-		"THE_AGENT_CLI_GENERIC_API_URL="+localURL+"\n",
-		"THE_AGENT_CLI_PRODUCT_URL=https://agent.appifyhub.com\n",
-		"THE_AGENT_CLI_VERSION=0.2.0\n",
+		"ABOT_CLI_NAME=abot\n",
+		"ABOT_CLI_API_URL="+productionURL+"\n",
+		"ABOT_CLI_PRODUCT_URL="+productURL+"\n",
+		"ABOT_CLI_VERSION=0.2.0\n",
 	)
 	if strings.Contains(r.log(t), "--skip=nfpm") {
 		t.Error("production release disabled Linux packages")
+	}
+	if strings.Contains(r.log(t), "homebrew-formula") {
+		t.Error("production tools/release must keep Homebrew publication in its dedicated job")
 	}
 	if !slices.Contains(r.originTags(t), "v0.2.0") {
 		t.Errorf("tag v0.2.0 was not pushed: %q", r.originTags(t))
@@ -359,18 +386,18 @@ func TestReleaseGA(t *testing.T) {
 
 func TestReleaseBeta(t *testing.T) {
 	r := newReleaseRepo(t, "0.2.0\n", "first", "tag:v0.1.0-beta", "tag:v0.1.0", "second")
-	code, out := r.run(t, nil, "beta")
+	code, out := r.run(t, []string{"ABOT_BUILD_API_URL=" + devURL}, "beta")
 	if code != 0 {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
 	assertContainsAll(t, "goreleaser call", r.log(t),
-		"call goreleaser release --clean --skip=nfpm,homebrew,scoop",
+		"call goreleaser release --clean --skip=nfpm,scoop",
 		"GORELEASER_CURRENT_TAG=v0.2.0-beta\n",
 		"GORELEASER_PREVIOUS_TAG=v0.1.0-beta\n",
-		"THE_AGENT_CLI_BRANDED_NAME=abot-dev\n",
-		"THE_AGENT_CLI_BRANDED_API_URL="+stagingURL+"\n",
-		"THE_AGENT_CLI_GENERIC_NAME=agent-cli-dev\n",
-		"THE_AGENT_CLI_GENERIC_API_URL="+localURL+"\n",
+		"ABOT_CLI_NAME=abot-dev\n",
+		"ABOT_CLI_API_URL="+devURL+"\n",
+		"ABOT_CLI_PRODUCT_URL="+productURL+"\n",
+		"ABOT_CLI_VERSION=0.2.0\n",
 	)
 	if !slices.Contains(r.originTags(t), "v0.2.0-beta") {
 		t.Errorf("tag v0.2.0-beta was not pushed: %q", r.originTags(t))
@@ -379,7 +406,7 @@ func TestReleaseBeta(t *testing.T) {
 
 func TestReleaseWithoutEarlierTagsLetsGoReleaserPick(t *testing.T) {
 	r := newReleaseRepo(t, "0.1.0\n", "first")
-	if code, out := r.run(t, nil, "ga"); code != 0 {
+	if code, out := r.run(t, []string{"ABOT_BUILD_API_URL=" + productionURL}, "ga"); code != 0 {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
 	if strings.Contains(r.log(t), "GORELEASER_PREVIOUS_TAG") {
@@ -393,7 +420,7 @@ func TestReleaseRefusesToPublishAVersionTwice(t *testing.T) {
 		// the tag exists only on the remote
 		git(t, r.root, "tag", "-d", c.tag)
 		for _, args := range [][]string{{c.quality}, {c.quality, "--check"}} {
-			code, out := r.run(t, nil, args...)
+			code, out := r.run(t, []string{"ABOT_BUILD_API_URL=" + productionURL}, args...)
 			if code == 0 || !strings.Contains(out, "Bump the version") {
 				t.Errorf("%v: exit %d, output %q", args, code, out)
 			}
@@ -406,7 +433,7 @@ func TestReleaseRefusesToPublishAVersionTwice(t *testing.T) {
 
 func TestReleaseCheckChangesNothing(t *testing.T) {
 	r := newReleaseRepo(t, "0.2.0\n", "first")
-	code, out := r.run(t, nil, "ga", "--check")
+	code, out := r.run(t, []string{"ABOT_BUILD_API_URL=" + productionURL}, "ga", "--check")
 	if code != 0 || !strings.Contains(out, "'v0.2.0'") {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
@@ -417,10 +444,10 @@ func TestReleaseCheckChangesNothing(t *testing.T) {
 
 func TestReleaseSnapshotPublishesNothing(t *testing.T) {
 	for _, c := range []struct {
-		quality, branded, skip string
+		quality, variant, skip string
 	}{
 		{"ga", "abot", ""},
-		{"beta", "abot-dev", " --skip=nfpm,homebrew,scoop"},
+		{"beta", "abot-dev", " --skip=nfpm,scoop"},
 	} {
 		t.Run(c.quality, func(t *testing.T) {
 			r := newReleaseRepo(t, "0.2.0\n", "first")
@@ -429,8 +456,16 @@ func TestReleaseSnapshotPublishesNothing(t *testing.T) {
 			}
 			assertContainsAll(t, "goreleaser call", r.log(t),
 				"call goreleaser release --snapshot --clean"+c.skip+"\n",
-				"THE_AGENT_CLI_BRANDED_NAME="+c.branded+"\n",
+				"ABOT_CLI_NAME="+c.variant+"\n",
+				"ABOT_CLI_API_URL="+defaultLocalURL+"\n",
 			)
+			if c.quality == "ga" {
+				assertContainsAll(t, "homebrew formula snapshot call", r.log(t),
+					"call homebrew-formula --version 0.2.0 --tag v0.2.0 --repo appifyhub/agent-cli --homepage "+productURL+" --checksums dist/checksums.txt --out dist/homebrew/Formula/abot.rb --snapshot\n",
+				)
+			} else if strings.Contains(r.log(t), "homebrew-formula") {
+				t.Errorf("beta snapshot must not generate a Homebrew formula:\n%s", r.log(t))
+			}
 			if len(r.originTags(t)) != 0 || len(r.localTags(t)) != 0 {
 				t.Errorf("a snapshot must not tag")
 			}
@@ -439,10 +474,10 @@ func TestReleaseSnapshotPublishesNothing(t *testing.T) {
 }
 
 func TestReleaseFailureRemovesTheTag(t *testing.T) {
-	t.Setenv("THE_AGENT_CLI_TOKEN", "synthetic-ambient-token")
-	t.Setenv("THE_AGENT_CLI_PASSPHRASE", "synthetic-ambient-passphrase")
+	t.Setenv("ABOT_TOKEN", "synthetic-ambient-token")
+	t.Setenv("ABOT_PASSPHRASE", "synthetic-ambient-passphrase")
 	r := newReleaseRepo(t, "0.2.0\n", "first")
-	code, out := r.run(t, []string{"STUB_EXIT=1"}, "ga")
+	code, out := r.run(t, []string{"ABOT_BUILD_API_URL=" + productionURL, "STUB_EXIT=1"}, "ga")
 	if code == 0 || !strings.Contains(out, "Publishing failed") {
 		t.Fatalf("exit %d\n%s", code, out)
 	}
@@ -457,6 +492,23 @@ func TestReleaseFailureRemovesTheTag(t *testing.T) {
 	}
 	if _, err := os.Stat(r.output); !os.IsNotExist(err) {
 		t.Errorf("no outputs must be written for a failed release")
+	}
+}
+
+func TestReleaseRequiresHTTPSBuildAPIURL(t *testing.T) {
+	r := newReleaseRepo(t, "0.2.0\n", "first")
+	for _, quality := range []string{"ga", "beta"} {
+		for _, args := range [][]string{{quality}, {quality, "--check"}} {
+			if code, out := r.run(t, nil, args...); code == 0 || !strings.Contains(out, "ABOT_BUILD_API_URL") {
+				t.Errorf("%v without ABOT_BUILD_API_URL: exit %d, output %q", args, code, out)
+			}
+			if code, out := r.run(t, []string{"ABOT_BUILD_API_URL=http://localhost"}, args...); code == 0 || !strings.Contains(out, "https://") {
+				t.Errorf("%v with non-https URL: exit %d, output %q", args, code, out)
+			}
+		}
+	}
+	if r.log(t) != "" || len(r.originTags(t)) != 0 || len(r.localTags(t)) != 0 {
+		t.Errorf("goreleaser and git tags must not run when ABOT_BUILD_API_URL is missing or invalid")
 	}
 }
 

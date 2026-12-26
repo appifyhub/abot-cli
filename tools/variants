@@ -1,33 +1,25 @@
 #!/usr/bin/env sh
 
 # the one definition of the build variants, sourced by tools/build and tools/release:
-#   abot           production backend           released from pushes to release
-#   agent-cli      generic, http://localhost    released from pushes to release, next to abot
-#   abot-dev       staging backend              released from pull requests to release
-#   agent-cli-dev  generic, http://localhost    released from pull requests to release, next to abot-dev
-# THE_AGENT_CLI_BUILD_API_URL and THE_AGENT_CLI_BUILD_PRODUCT_URL override the URLs of a local build
+#   abot      production build   released from pushes to release
+#   abot-dev  dev build          released from pull requests to release
+# local builds default the backend URL to http://localhost; ABOT_BUILD_API_URL and
+# ABOT_BUILD_PRODUCT_URL override the built-in URLs
 
 # every build, in the order the Makefile builds them
-VARIANTS="agent-cli agent-cli-dev abot-dev abot"
+VARIANTS="abot-dev abot"
 
 load_variant() {
     case "$1" in
-        abot)
-            VARIANT_API_URL="https://agent.cloud.appifyhub.com"
-            ;;
-        abot-dev)
-            VARIANT_API_URL="https://staging.agent.cloud.appifyhub.com"
-            ;;
-        agent-cli|agent-cli-dev)
-            VARIANT_API_URL="http://localhost"
+        abot|abot-dev)
             ;;
         *)
             return 1
             ;;
     esac
     VARIANT_NAME="$1"
-    VARIANT_API_URL=${THE_AGENT_CLI_BUILD_API_URL:-$VARIANT_API_URL}
-    VARIANT_PRODUCT_URL=${THE_AGENT_CLI_BUILD_PRODUCT_URL:-https://agent.appifyhub.com}
+    VARIANT_API_URL=${ABOT_BUILD_API_URL:-http://localhost}
+    VARIANT_PRODUCT_URL=${ABOT_BUILD_PRODUCT_URL:-https://abot.appifyhub.com}
     return 0
 }
 

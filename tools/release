@@ -4,8 +4,8 @@
 . "$(dirname "$0")/variants"
 
 # publishes a GitHub release through GoReleaser, mirroring the backend's pipelines:
-#   beta  abot-dev and agent-cli-dev   tag v<VERSION>-beta   pre-release, from pull requests to release
-#   ga    abot and agent-cli           tag v<VERSION>        release, from pushes to release
+#   beta  abot-dev   tag v<VERSION>-beta   pre-release, from pull requests to release
+#   ga    abot       tag v<VERSION>        release, from pushes to release
 # every binary reports the plain VERSION; the tags differ only because GitHub tags are repository-wide,
 # and each tag is published once, so the next release candidate needs a bumped VERSION
 #
@@ -34,12 +34,10 @@ QUALITY="$1"
 MODE="${2:-}"
 case "$QUALITY" in
     beta)
-        BRANDED="abot-dev"
-        GENERIC="agent-cli-dev"
+        VARIANT="abot-dev"
         ;;
     ga)
-        BRANDED="abot"
-        GENERIC="agent-cli"
+        VARIANT="abot"
         ;;
     *)
         usage >&2
@@ -58,6 +56,7 @@ esac
 VERSION=$(read_version) || exit 1
 GORELEASER=${GORELEASER:-goreleaser}
 GH=${GH:-gh}
+HOMEBREW_FORMULA=${HOMEBREW_FORMULA:-"$(dirname "$0")/homebrew-formula"}
 
 if [ "$QUALITY" = "ga" ]; then
     TAG="v$VERSION"
@@ -67,21 +66,33 @@ else
     TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+-beta$'
 fi
 
-# releases always use the fixed backends from tools/variants
-unset THE_AGENT_CLI_BUILD_API_URL
-load_variant "$BRANDED"
-export THE_AGENT_CLI_BRANDED_NAME="$VARIANT_NAME"
-export THE_AGENT_CLI_BRANDED_API_URL="$VARIANT_API_URL"
-load_variant "$GENERIC"
-export THE_AGENT_CLI_GENERIC_NAME="$VARIANT_NAME"
-export THE_AGENT_CLI_GENERIC_API_URL="$VARIANT_API_URL"
-export THE_AGENT_CLI_PRODUCT_URL="$VARIANT_PRODUCT_URL"
-export THE_AGENT_CLI_VERSION="$VERSION"
+# non-snapshot releases require an explicit https:// backend URL from CI secrets
+if [ "$MODE" != "--snapshot" ]; then
+    if [ -z "${ABOT_BUILD_API_URL:-}" ]; then
+        echoerr "Missing 'ABOT_BUILD_API_URL' for $QUALITY release." >&2
+        exit 1
+    fi
+fi
+load_variant "$VARIANT"
+if [ "$MODE" != "--snapshot" ]; then
+    case "$VARIANT_API_URL" in
+        https://*)
+            ;;
+        *)
+            echoerr "Invalid 'ABOT_BUILD_API_URL' for $QUALITY release: must start with https://." >&2
+            exit 1
+            ;;
+    esac
+fi
+export ABOT_CLI_NAME="$VARIANT_NAME"
+export ABOT_CLI_API_URL="$VARIANT_API_URL"
+export ABOT_CLI_PRODUCT_URL="$VARIANT_PRODUCT_URL"
+export ABOT_CLI_VERSION="$VERSION"
 export GORELEASER_CURRENT_TAG="$TAG"
 
 set --
 if [ "$QUALITY" != "ga" ]; then
-    set -- --skip=nfpm,homebrew,scoop
+    set -- --skip=nfpm,scoop
 fi
 
 if [ "$MODE" = "--snapshot" ]; then
@@ -89,7 +100,20 @@ if [ "$MODE" = "--snapshot" ]; then
         echoerr "Snapshot build failed." >&2
         exit 1
     }
-    echoinfo "Built $BRANDED and $GENERIC $VERSION snapshots into dist/"
+    if [ "$QUALITY" = "ga" ]; then
+        "$HOMEBREW_FORMULA" \
+            --version "$VERSION" \
+            --tag "$TAG" \
+            --repo "${GITHUB_REPOSITORY:-appifyhub/agent-cli}" \
+            --homepage "$VARIANT_PRODUCT_URL" \
+            --checksums dist/checksums.txt \
+            --out dist/homebrew/Formula/abot.rb \
+            --snapshot || {
+            echoerr "Homebrew formula snapshot generation failed." >&2
+            exit 1
+        }
+    fi
+    echoinfo "Built $VARIANT $VERSION snapshots into dist/"
     exit 0
 fi
 
@@ -102,7 +126,7 @@ if git rev-parse --quiet --verify "refs/tags/$TAG" >/dev/null 2>&1 \
 fi
 
 if [ "$MODE" = "--check" ]; then
-    echoinfo "Ready to release $BRANDED and $GENERIC $VERSION as '$TAG'"
+    echoinfo "Ready to release $VARIANT $VERSION as '$TAG'"
     exit 0
 fi
 
@@ -138,4 +162,4 @@ if [ -n "$GITHUB_OUTPUT" ]; then
         printf "release_version=%s\n" "$VERSION"
     } >> "$GITHUB_OUTPUT"
 fi
-echoinfo "Released $BRANDED and $GENERIC $VERSION as '$TAG'"
+echoinfo "Released $VARIANT $VERSION as '$TAG'"

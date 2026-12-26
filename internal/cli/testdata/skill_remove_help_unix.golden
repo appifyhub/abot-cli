@@ -4,7 +4,7 @@ Select one positional agent or --all for every supported location. Do not combin
 --project uses .claude/skills for Claude Code and .agents/skills otherwise, under the exact cwd, not a Git root, ignoring user overrides. The scope flags are mutually exclusive. --dry-run changes nothing.
 Shared locations are removed once: removing one makes the skill unavailable to every agent reading that same path. No hooks, settings or instruction files are edited.
 
-Usage: agent-cli skill remove [agent]
+Usage: abot skill remove [agent]
 
 Flags:
       --all      Select every supported agent (shared directories are handled once)
@@ -15,8 +15,8 @@ Flags:
   -v, --verbose  Print diagnostic details to stderr
 
 Examples:
-  agent-cli skill remove codex
-  agent-cli skill remove --all --project --dry-run
+  abot skill remove codex
+  abot skill remove --all --project --dry-run
 
 Environment: CLAUDE_CONFIG_DIR (Claude user scope only); system user home for --user
 Exit codes: 0 removed, missing or foreign · 1 filesystem or output failure · 2 usage error or unknown agent
