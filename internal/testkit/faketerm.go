@@ -3,7 +3,7 @@ package testkit
 import (
 	"context"
 
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 // FakeTerm is a scripted terminal: TTY flags, queued answers and a record of every prompt shown.

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	agentcli "github.com/appifyhub/agent-cli"
+	agentcli "github.com/appifyhub/abot-cli"
 )
 
 const (

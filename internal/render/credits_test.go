@@ -3,7 +3,7 @@ package render_test
 import (
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/render"
+	"github.com/appifyhub/abot-cli/internal/render"
 )
 
 func TestCredits(t *testing.T) {

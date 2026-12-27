@@ -2,7 +2,7 @@
 
 ### Go
 
-- Format with `gofumpt` and group imports with `goimports` (local prefix `github.com/appifyhub/agent-cli`); `make fmt` does both. Everything else follows the language's best practices and the surrounding code.
+- Format with `gofumpt` and group imports with `goimports` (local prefix `github.com/appifyhub/abot-cli`); `make fmt` does both. Everything else follows the language's best practices and the surrounding code.
 - Keep the layering strict: `cli` → `session` → `credentials`, `api`, `config`, `token`. `term` imports no domain package, `api` imports only `buildinfo`, nothing below `cli` imports Cobra or writes to stdout or stderr, and `testkit` is imported only from tests. `internal/arch_test.go` enforces it.
 - The tool is generic. Use `agent-cli` or the `{name}` placeholder in code, catalog, tests and docs; the name `abot` belongs only where the hosted builds are defined or distributed (`tools/variants`, the release configuration, the README's installation section).
 - Do not change working code without a concrete need. Avoid single-use abstractions, unnecessary files, and helpers that only forward another call. No globals: everything that touches the outside world goes through `cli.Deps`.
@@ -70,4 +70,4 @@ Keep received HTTP status outcomes separate from response-body usability. A fail
 - A release that failed after its tag was pushed is cleaned up by `tools/release`; if the runner died in between, delete the tag and any partial release by hand (`gh release delete <tag> --cleanup-tag`) and re-run the workflow
 - Scripts validate project root location and fail safely if run from the wrong directory
 - `.github/workflows/` defines CI triggers and checks. `tools/release` and `.goreleaser.yaml` define release behavior; consult those sources rather than duplicating the release matrix here.
-- Behavior is specified in `openspec/`; read the change's `design.md` and the specs before changing behavior, and keep them in sync with the backend's API docs (`../agent-backend/docs/open-api-docs.yaml`)
+- Behavior is specified in `openspec/`; read the change's `design.md` and the specs before changing behavior, and keep them in sync with the backend's API docs (`../abot-backend/docs/open-api-docs.yaml`)

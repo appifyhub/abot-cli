@@ -25,7 +25,7 @@ VERSION=$(read_version) || exit 1
 COMMIT=$(git rev-parse --short HEAD 2>/dev/null || true)
 DATE=$(git show -s --format=%cs HEAD 2>/dev/null || true)
 
-PKG="github.com/appifyhub/agent-cli/internal/buildinfo"
+PKG="github.com/appifyhub/abot-cli/internal/buildinfo"
 LDFLAGS="-s -w -X $PKG.Name=$VARIANT_NAME -X $PKG.Commit=${COMMIT:-unknown} -X $PKG.Date=${DATE:-unknown} -X $PKG.APIURL=$VARIANT_API_URL -X $PKG.ProductURL=$VARIANT_PRODUCT_URL"
 
 OUT="${OUT_DIR:-bin}"

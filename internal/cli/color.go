@@ -3,7 +3,7 @@ package cli
 import (
 	"strings"
 
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 func (d *Deps) colorEnabled(stream term.Stream) bool {

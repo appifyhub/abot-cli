@@ -36,7 +36,7 @@ func sampleInput() Input {
 	return Input{
 		Version:  "2.0.0",
 		Tag:      "v2.0.0",
-		Repo:     "appifyhub/agent-cli",
+		Repo:     "appifyhub/abot-cli",
 		Homepage: "https://abot.appifyhub.com",
 	}
 }
@@ -53,14 +53,14 @@ func TestRenderValidFormula(t *testing.T) {
 		`desc "Command-line interface for Abot"`,
 		`homepage "https://abot.appifyhub.com"`,
 		`version "2.0.0"`,
-		`license "MIT"`,
-		`url "https://github.com/appifyhub/agent-cli/releases/download/v2.0.0/abot_2.0.0_darwin_amd64.tar.gz"`,
+		`license "OANAT-1.0"`,
+		`url "https://github.com/appifyhub/abot-cli/releases/download/v2.0.0/abot_2.0.0_darwin_amd64.tar.gz"`,
 		`sha256 "` + shaDarwinAMD64 + `"`,
-		`url "https://github.com/appifyhub/agent-cli/releases/download/v2.0.0/abot_2.0.0_darwin_arm64.tar.gz"`,
+		`url "https://github.com/appifyhub/abot-cli/releases/download/v2.0.0/abot_2.0.0_darwin_arm64.tar.gz"`,
 		`sha256 "` + shaDarwinARM64 + `"`,
-		`url "https://github.com/appifyhub/agent-cli/releases/download/v2.0.0/abot_2.0.0_linux_amd64.tar.gz"`,
+		`url "https://github.com/appifyhub/abot-cli/releases/download/v2.0.0/abot_2.0.0_linux_amd64.tar.gz"`,
 		`sha256 "` + shaLinuxAMD64 + `"`,
-		`url "https://github.com/appifyhub/agent-cli/releases/download/v2.0.0/abot_2.0.0_linux_arm64.tar.gz"`,
+		`url "https://github.com/appifyhub/abot-cli/releases/download/v2.0.0/abot_2.0.0_linux_arm64.tar.gz"`,
 		`sha256 "` + shaLinuxARM64 + `"`,
 		`bin.install "abot"`,
 		`bin.install_symlink "abot" => "@abot"`,

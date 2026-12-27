@@ -13,9 +13,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 // testkit imports this package, so these tests build their own Deps

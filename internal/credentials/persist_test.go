@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/credentials"
 )
 
 func TestConnectThenResolveInEveryMode(t *testing.T) {

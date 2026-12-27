@@ -16,8 +16,8 @@ import (
 	"testing/iotest"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 func connectRequest() api.ConnectRequest {

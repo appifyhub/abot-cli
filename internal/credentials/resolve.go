@@ -5,9 +5,9 @@ import (
 	"errors"
 	"os"
 
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/token"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/token"
 )
 
 // Resolved is the token to use and where it came from.

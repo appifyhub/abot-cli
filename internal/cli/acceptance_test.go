@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 func TestAcceptanceJourney(t *testing.T) {

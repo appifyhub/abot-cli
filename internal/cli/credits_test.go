@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 func TestWarnLowCredit(t *testing.T) {

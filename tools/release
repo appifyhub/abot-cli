@@ -104,7 +104,7 @@ if [ "$MODE" = "--snapshot" ]; then
         "$HOMEBREW_FORMULA" \
             --version "$VERSION" \
             --tag "$TAG" \
-            --repo "${GITHUB_REPOSITORY:-appifyhub/agent-cli}" \
+            --repo "${GITHUB_REPOSITORY:-appifyhub/abot-cli}" \
             --homepage "$VARIANT_PRODUCT_URL" \
             --checksums dist/checksums.txt \
             --out dist/homebrew/Formula/abot.rb \

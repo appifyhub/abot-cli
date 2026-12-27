@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/cli"
+	"github.com/appifyhub/abot-cli/internal/cli"
 )
 
 // UpdateGoldenEnv names the environment variable that makes Golden rewrite files instead of comparing:

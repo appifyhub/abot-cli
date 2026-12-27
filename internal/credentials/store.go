@@ -6,7 +6,7 @@ package credentials
 import (
 	"path/filepath"
 
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 // Mode is where the token lives.

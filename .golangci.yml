@@ -45,4 +45,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/appifyhub/agent-cli
+        - github.com/appifyhub/abot-cli

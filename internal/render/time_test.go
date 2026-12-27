@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/render"
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/render"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 func TestRelativeTime(t *testing.T) {

@@ -3,8 +3,8 @@ package cli
 import (
 	"fmt"
 
-	"github.com/appifyhub/agent-cli/internal/render"
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/render"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 // LowCreditThreshold is the credit balance below which the user is warned.

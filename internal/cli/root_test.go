@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	agentcli "github.com/appifyhub/agent-cli"
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/cli"
-	"github.com/appifyhub/agent-cli/internal/testkit"
-	"github.com/appifyhub/agent-cli/internal/text"
+	agentcli "github.com/appifyhub/abot-cli"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/cli"
+	"github.com/appifyhub/abot-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 func runOn(t *testing.T, goos string, args ...string) testkit.Result {

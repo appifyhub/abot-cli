@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/credentials"
 )
 
 // ErrEnvTokenRejected means the server refused the token in ABOT_TOKEN. Nothing stored is touched.

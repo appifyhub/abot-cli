@@ -20,7 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/appifyhub/agent-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/config"
 )
 
 const binDirEnv = "ABOT_E2E_BIN_DIR"

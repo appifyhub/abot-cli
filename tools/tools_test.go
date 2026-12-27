@@ -461,7 +461,7 @@ func TestReleaseSnapshotPublishesNothing(t *testing.T) {
 			)
 			if c.quality == "ga" {
 				assertContainsAll(t, "homebrew formula snapshot call", r.log(t),
-					"call homebrew-formula --version 0.2.0 --tag v0.2.0 --repo appifyhub/agent-cli --homepage "+productURL+" --checksums dist/checksums.txt --out dist/homebrew/Formula/abot.rb --snapshot\n",
+					"call homebrew-formula --version 0.2.0 --tag v0.2.0 --repo appifyhub/abot-cli --homepage "+productURL+" --checksums dist/checksums.txt --out dist/homebrew/Formula/abot.rb --snapshot\n",
 				)
 			} else if strings.Contains(r.log(t), "homebrew-formula") {
 				t.Errorf("beta snapshot must not generate a Homebrew formula:\n%s", r.log(t))
@@ -548,19 +548,19 @@ func createPRRepo(t *testing.T, version, branch string) string {
 
 func TestCreatePRPrintsTheCompareLinkOnFeatureBranches(t *testing.T) {
 	root := createPRRepo(t, "0.2.0\n", "fix-typo")
-	code, out := run(t, root, []string{"GITHUB_REPOSITORY=appifyhub/agent-cli"}, "tools/create_pr")
-	if code != 0 || !strings.HasSuffix(strings.TrimSpace(out), "https://github.com/appifyhub/agent-cli/compare/main...fix-typo?quick_pull=1") {
+	code, out := run(t, root, []string{"GITHUB_REPOSITORY=appifyhub/abot-cli"}, "tools/create_pr")
+	if code != 0 || !strings.HasSuffix(strings.TrimSpace(out), "https://github.com/appifyhub/abot-cli/compare/main...fix-typo?quick_pull=1") {
 		t.Errorf("exit %d, output %q", code, out)
 	}
 }
 
 func TestCreatePRRefusesOnReleaseAndWithoutVersion(t *testing.T) {
 	root := createPRRepo(t, "0.2.0\n", "release")
-	if code, out := run(t, root, []string{"GITHUB_REPOSITORY=appifyhub/agent-cli"}, "tools/create_pr"); code == 0 || !strings.Contains(out, "release branch") {
+	if code, out := run(t, root, []string{"GITHUB_REPOSITORY=appifyhub/abot-cli"}, "tools/create_pr"); code == 0 || !strings.Contains(out, "release branch") {
 		t.Errorf("release branch: exit %d, output %q", code, out)
 	}
 	root = createPRRepo(t, "0.2\n", "main")
-	if code, out := run(t, root, []string{"GITHUB_REPOSITORY=appifyhub/agent-cli"}, "tools/create_pr"); code == 0 || !strings.Contains(out, "VERSION") {
+	if code, out := run(t, root, []string{"GITHUB_REPOSITORY=appifyhub/abot-cli"}, "tools/create_pr"); code == 0 || !strings.Contains(out, "VERSION") {
 		t.Errorf("malformed VERSION: exit %d, output %q", code, out)
 	}
 }

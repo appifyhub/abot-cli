@@ -15,13 +15,13 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/mod/semver"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/credentials"
-	"github.com/appifyhub/agent-cli/internal/render"
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/text"
-	"github.com/appifyhub/agent-cli/internal/token"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/render"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/token"
 )
 
 func (s *rootState) statusCommand() *cobra.Command {
@@ -205,7 +205,7 @@ func (s *rootState) statusCheck(ctx context.Context, local statusLocal, offline 
 			case 0:
 				s.statusStyledRow(&b, label, cat.T("status.latest"), term.Success)
 			case 1:
-				s.statusStyledRow(&b, label, cat.T("status.update_available", "url", "https://github.com/appifyhub/agent-cli/releases"), term.Warning)
+				s.statusStyledRow(&b, label, cat.T("status.update_available", "url", "https://github.com/appifyhub/abot-cli/releases"), term.Warning)
 			}
 		}
 		if result.Status != "" {

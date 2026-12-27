@@ -1,4 +1,4 @@
-module github.com/appifyhub/agent-cli
+module github.com/appifyhub/abot-cli
 
 go 1.27.5
 
