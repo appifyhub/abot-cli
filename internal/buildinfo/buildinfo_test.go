@@ -3,7 +3,7 @@ package buildinfo
 import (
 	"testing"
 
-	agentcli "github.com/appifyhub/agent-cli"
+	agentcli "github.com/appifyhub/abot-cli"
 )
 
 func TestDefaultsAreTheGenericBuild(t *testing.T) {

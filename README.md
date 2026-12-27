@@ -1,10 +1,10 @@
 [![License](https://img.shields.io/badge/License-OANAT--1.0-FA3080?logo=github&logoColor=white)](https://github.com/appifyhub/oanat-license)
-![Date](https://img.shields.io/github/release-date/appifyhub/agent-cli?display_date=published_at&logo=github&logoColor=white&label=Released&color=FA3080)
-![Release](https://img.shields.io/github/v/release/appifyhub/agent-cli?sort=semver&display_name=release&logo=github&logoColor=white&label=Latest&color=FA3080)
-![Code](https://img.shields.io/github/repo-size/appifyhub/agent-cli?logo=github&logoColor=white&label=Sources&color=FAFA20)
-![Build](https://img.shields.io/github/actions/workflow/status/appifyhub/agent-cli/release.yml?branch=release&logo=github&logoColor=white&label=Build)
-![Issues](https://img.shields.io/github/issues-closed/appifyhub/agent-cli?logo=github&logoColor=white&label=Issues&color=blue)
-![PRs](https://img.shields.io/github/issues-pr-closed/appifyhub/agent-cli?logo=github&logoColor=white&label=PRs&color=blue)
+![Date](https://img.shields.io/github/release-date/appifyhub/abot-cli?display_date=published_at&logo=github&logoColor=white&label=Released&color=FA3080)
+![Release](https://img.shields.io/github/v/release/appifyhub/abot-cli?sort=semver&display_name=release&logo=github&logoColor=white&label=Latest&color=FA3080)
+![Code](https://img.shields.io/github/repo-size/appifyhub/abot-cli?logo=github&logoColor=white&label=Sources&color=FAFA20)
+![Build](https://img.shields.io/github/actions/workflow/status/appifyhub/abot-cli/release.yml?branch=release&logo=github&logoColor=white&label=Build)
+![Issues](https://img.shields.io/github/issues-closed/appifyhub/abot-cli?logo=github&logoColor=white&label=Issues&color=blue)
+![PRs](https://img.shields.io/github/issues-pr-closed/appifyhub/abot-cli?logo=github&logoColor=white&label=PRs&color=blue)
 
 # Abot · Command Line Interface
 
@@ -12,7 +12,7 @@
 
 This repository contains the **complete** codebase of Abot's command-line client, `abot`.
 
-The CLI connects a machine to your profile and lets scripts and terminals interact with Abot, which is handy for long builds, cron jobs and anything else that should tap you on the shoulder or talk to you. It talks to the [backend](https://github.com/appifyhub/agent-backend)'s API.
+The CLI connects a machine to your profile and lets scripts and terminals interact with Abot, which is handy for long builds, cron jobs and anything else that should tap you on the shoulder or talk to you. It talks to the [backend](https://github.com/appifyhub/abot-backend)'s API.
 
 Out of the box, `abot` talks to Abot's hosted backend, and can be pointed at any other instance, such as your own deployment of the backend. Pre-releases ship `abot-dev`, targeting the hosted dev deployment.
 
@@ -51,7 +51,7 @@ On macOS and Linux, Homebrew and the Linux packages also install the alias `@abo
 
 #### Manual download
 
-You can also download an `abot_<version>_<os>_<arch>` archive for your machine from the [Releases page](https://github.com/appifyhub/agent-cli/releases). Production releases provide archives for macOS, Linux and Windows on amd64 and arm64 (`.tar.gz` on macOS and Linux, `.zip` on Windows), plus `.deb` and `.rpm` packages for Linux on amd64 and arm64. Pre-releases contain only `abot-dev` archives pointing at the dev deployment. Unpack the archive and put the binary on your `PATH`. macOS 13 or later is required.
+You can also download an `abot_<version>_<os>_<arch>` archive for your machine from the [Releases page](https://github.com/appifyhub/abot-cli/releases). Production releases provide archives for macOS, Linux and Windows on amd64 and arm64 (`.tar.gz` on macOS and Linux, `.zip` on Windows), plus `.deb` and `.rpm` packages for Linux on amd64 and arm64. Pre-releases contain only `abot-dev` archives pointing at the dev deployment. Unpack the archive and put the binary on your `PATH`. macOS 13 or later is required.
 
 Release artifacts are unsigned: there is no Apple code signing or notarization, Windows Authenticode signature, or separate signature file. Verify downloads against the SHA-256 sums in `checksums.txt`.
 
@@ -149,4 +149,4 @@ Check out the license [here](LICENSE).
 
 ---
 
-For the service itself, see the [backend repository](https://github.com/appifyhub/agent-backend); for the web app, see the [web app repository](https://github.com/appifyhub/agent-web).
+For the service itself, see the [backend repository](https://github.com/appifyhub/abot-backend); for the web app, see the [web app repository](https://github.com/appifyhub/abot-web).

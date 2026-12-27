@@ -1,7 +1,7 @@
 package testkit
 
 import (
-	"github.com/appifyhub/agent-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/credentials"
 )
 
 // FakeKeychain is an in-memory credential store with injectable failures.

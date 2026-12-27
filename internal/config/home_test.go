@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/config"
 )
 
 func envOf(vars map[string]string) func(string) string {

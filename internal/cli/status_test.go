@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/cli"
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/cli"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 const (
@@ -25,7 +25,7 @@ const (
 	statusNewer       = `{"status":"ok","service_version":"5.41.0","cli_version":"v1.10.0"}`
 	statusOK          = "\n  Backend status    ok\n  Backend version   5.41.0\n"
 	statusUnavailable = "\n  Backend status    unavailable\n  Backend version   unavailable\n  Latest CLI        unavailable\n"
-	statusUpdate      = "  CLI update        update available · https://github.com/appifyhub/agent-cli/releases\n"
+	statusUpdate      = "  CLI update        update available · https://github.com/appifyhub/abot-cli/releases\n"
 	statusChecked     = "  Last checked      2026-11-14 10:21\n"
 	statusNever       = "  Last checked      never checked\n"
 )

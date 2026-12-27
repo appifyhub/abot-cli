@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/credentials"
-	"github.com/appifyhub/agent-cli/internal/session"
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/session"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 // configFailure gives the typed errors of the config package their catalog text and the exit code the

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/config"
 )
 
 func TestDefaultTarget(t *testing.T) {

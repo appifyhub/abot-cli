@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 // commandOrder is the order of the Commands section of the root help; commands that are not

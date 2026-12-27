@@ -8,9 +8,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/appifyhub/agent-cli/internal/agentskill"
-	"github.com/appifyhub/agent-cli/internal/render"
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/agentskill"
+	"github.com/appifyhub/abot-cli/internal/render"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 func (s *rootState) skillCommand() *cobra.Command {

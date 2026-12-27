@@ -6,11 +6,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/credentials"
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 // Deps is the only seam of the program: everything that touches the outside world comes through here,

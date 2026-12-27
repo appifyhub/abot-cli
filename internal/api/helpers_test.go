@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 const secretToken = "header.payload.signature"

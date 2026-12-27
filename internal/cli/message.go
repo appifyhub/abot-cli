@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 func (s *rootState) notifyMessage(args []string, attachments bool) (string, error) {

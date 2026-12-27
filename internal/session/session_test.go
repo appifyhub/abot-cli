@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/credentials"
-	"github.com/appifyhub/agent-cli/internal/session"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/session"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 const deviceID = "6b8f0d3e-2a1c-4e55-9a37-0c1d2e3f4a5b"

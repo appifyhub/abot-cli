@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
 )
 
 const (

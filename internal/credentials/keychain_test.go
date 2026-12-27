@@ -6,7 +6,7 @@ import (
 
 	"github.com/zalando/go-keyring"
 
-	"github.com/appifyhub/agent-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/credentials"
 )
 
 func TestSystemKeychainRoundTripAndErrorMapping(t *testing.T) {

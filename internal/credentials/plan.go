@@ -3,8 +3,8 @@ package credentials
 import (
 	"context"
 
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 // Plan is the decision, taken before the backend is contacted, of where a new token will be stored.

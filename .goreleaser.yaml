@@ -16,11 +16,11 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/appifyhub/agent-cli/internal/buildinfo.Name={{ .Env.ABOT_CLI_NAME }}
-      - -X github.com/appifyhub/agent-cli/internal/buildinfo.Commit={{ .ShortCommit }}
-      - -X github.com/appifyhub/agent-cli/internal/buildinfo.Date={{ .CommitDate }}
-      - -X github.com/appifyhub/agent-cli/internal/buildinfo.APIURL={{ .Env.ABOT_CLI_API_URL }}
-      - -X github.com/appifyhub/agent-cli/internal/buildinfo.ProductURL={{ .Env.ABOT_CLI_PRODUCT_URL }}
+      - -X github.com/appifyhub/abot-cli/internal/buildinfo.Name={{ .Env.ABOT_CLI_NAME }}
+      - -X github.com/appifyhub/abot-cli/internal/buildinfo.Commit={{ .ShortCommit }}
+      - -X github.com/appifyhub/abot-cli/internal/buildinfo.Date={{ .CommitDate }}
+      - -X github.com/appifyhub/abot-cli/internal/buildinfo.APIURL={{ .Env.ABOT_CLI_API_URL }}
+      - -X github.com/appifyhub/abot-cli/internal/buildinfo.ProductURL={{ .Env.ABOT_CLI_PRODUCT_URL }}
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:

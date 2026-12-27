@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/credentials"
+	"github.com/appifyhub/abot-cli/internal/credentials"
 )
 
 func TestRealKeychain(t *testing.T) {

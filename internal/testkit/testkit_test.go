@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	agentcli "github.com/appifyhub/agent-cli"
-	"github.com/appifyhub/agent-cli/internal/term"
+	agentcli "github.com/appifyhub/abot-cli"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 type recorder struct {

@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-const module = "github.com/appifyhub/agent-cli/"
+const module = "github.com/appifyhub/abot-cli/"
 
 // allowed lists the internal packages each package may import; absent packages are skipped.
 // cli, testkit and cmd/agent-cli are the top of the stack and may import any lower layer.

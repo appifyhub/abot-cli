@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 func (s *rootState) confirm(ctx context.Context, prompt string) error {

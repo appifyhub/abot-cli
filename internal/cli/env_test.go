@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/buildinfo"
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/buildinfo"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 func runEnv(t *testing.T, env map[string]string, opts ...testkit.Option) testkit.Result {

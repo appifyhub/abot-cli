@@ -5,7 +5,7 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/appifyhub/agent-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/api"
 )
 
 // newClient builds the backend client for a validated address. With --verbose it announces each

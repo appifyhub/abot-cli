@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/appifyhub/agent-cli/internal/api"
-	"github.com/appifyhub/agent-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/api"
+	"github.com/appifyhub/abot-cli/internal/testkit"
 )
 
 func TestClassifyTable(t *testing.T) {

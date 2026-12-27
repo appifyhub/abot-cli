@@ -7,8 +7,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/appifyhub/agent-cli/internal/term"
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 // Failure is an error that already carries its exit code and final, user-facing text.

@@ -3,8 +3,8 @@ package cli
 import (
 	"strings"
 
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 func notifyTarget(chat, platform string, chatSet, platformSet bool, getenv func(string) string, file config.File, cat *text.Catalog) (config.Target, error) {

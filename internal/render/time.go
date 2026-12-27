@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/text"
+	"github.com/appifyhub/abot-cli/internal/text"
 )
 
 // LocalTime formats a timestamp in the user's time zone.

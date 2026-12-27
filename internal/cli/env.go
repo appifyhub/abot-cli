@@ -7,9 +7,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/appifyhub/agent-cli/internal/config"
-	"github.com/appifyhub/agent-cli/internal/render"
-	"github.com/appifyhub/agent-cli/internal/term"
+	"github.com/appifyhub/abot-cli/internal/config"
+	"github.com/appifyhub/abot-cli/internal/render"
+	"github.com/appifyhub/abot-cli/internal/term"
 )
 
 // envVariables are the variables the CLI reads, in the order of the report; id selects the catalog text.

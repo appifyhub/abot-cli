@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/appifyhub/agent-cli/internal/testkit"
-	"github.com/appifyhub/agent-cli/internal/token"
+	"github.com/appifyhub/abot-cli/internal/testkit"
+	"github.com/appifyhub/abot-cli/internal/token"
 )
 
 func rawPayload(json string) string {
