@@ -15,7 +15,7 @@ import (
 
 const (
 	defaultDescription = "Command-line interface for Abot"
-	defaultLicense     = "MIT"
+	defaultLicense     = "OANAT-1.0"
 )
 
 //go:embed abot.rb.tmpl

@@ -107,7 +107,7 @@ jobs:
             dpkg-deb --contents "$package"
           done
           for package in dist/*.rpm; do
-            test "$(rpm -qp --queryformat '%{NAME} %{LICENSE}' "$package")" = "abot MIT"
+            test "$(rpm -qp --queryformat '%{NAME} %{LICENSE}' "$package")" = "abot OANAT-1.0"
             rpm -qlvp "$package"
           done
           sudo dpkg --install dist/abot_*_amd64.deb
