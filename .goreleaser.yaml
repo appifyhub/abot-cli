@@ -44,7 +44,7 @@ nfpms:
     homepage: "{{ .Env.ABOT_CLI_PRODUCT_URL }}"
     maintainer: AppifyHub
     description: Command-line interface for Abot
-    license: MIT
+    license: OANAT-1.0
     formats: [ deb, rpm ]
     bindir: /usr/bin
     contents:
@@ -68,7 +68,7 @@ scoops:
     directory: bucket
     homepage: "{{ .Env.ABOT_CLI_PRODUCT_URL }}"
     description: Command-line interface for Abot
-    license: MIT
+    license: OANAT-1.0
     skip_upload: auto
     commit_author:
       name: the-agent-abot
